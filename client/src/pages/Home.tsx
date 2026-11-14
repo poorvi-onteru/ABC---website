@@ -174,6 +174,27 @@ function Ticker() {
   );
 }
 
+function NavLogo() {
+  const { theme } = useTheme();
+  const mode = theme === "dark" ? "dark" : "light";
+  const reduced = typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  return (
+    <video
+      key={mode}
+      className="nav-logo"
+      src={`/brand/abc-logo-${mode}.mp4`}
+      poster={`/brand/abc-logo-${mode}-poster.png`}
+      autoPlay={!reduced}
+      loop
+      muted
+      playsInline
+      preload="auto"
+      role="img"
+      aria-label="Always Been Closing ABC stamp"
+    />
+  );
+}
+
 function SiteHeader() {
   const [location, setLocation] = useLocation();
   const { theme, toggleTheme } = useTheme();
@@ -209,8 +230,8 @@ function SiteHeader() {
     <header className="site-header">
       <div className="nav-shell">
         <button className="wordmark flex items-center gap-2 bg-transparent cursor-pointer" onClick={() => go("/")} aria-label="Go to home">
-          <BrandMark />
-          <span className="font-bold tracking-tight">Always Been Closing</span>
+          <NavLogo />
+          <span>Always Been Closing</span>
         </button>
 
         <nav className={`main-nav ${menuOpen ? "is-open" : ""}`} aria-label="Main navigation">
