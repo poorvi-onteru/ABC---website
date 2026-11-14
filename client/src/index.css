@@ -1444,3 +1444,27 @@ body { background: transparent; }
   align-items: start;
   padding-top: clamp(0.5rem, 3vh, 2rem);
 }
+/* Roomier spacing: How it works, About and the pinned story */
+
+/* "How it works" row */
+.site-shell .how-label { margin-bottom: 1.5rem; }
+.site-shell .how-steps { row-gap: 1.5rem; }
+.site-shell .how-steps span { line-height: 1.4; }
+
+/* Space between "How it works" and "About" */
+.site-shell main > section.about-section > .section-label {
+  margin-top: clamp(2.5rem, 6vw, 4.5rem);
+}
+
+/* The About statement: more air above, below and between lines */
+.site-shell .about-statement { margin: clamp(1rem, 2vw, 1.5rem) 0 clamp(2.5rem, 5vw, 4rem); }
+.site-shell .about-statement,
+.site-shell .about-mission { line-height: 1.2; letter-spacing: 0; }
+
+/* Pinned story: more space above the first chapter (it still clears the header) */
+.site-shell .story-chapters { padding-top: clamp(1rem, 5vh, 3rem); }
+.site-shell .chapter { gap: 1.5rem; }
+
+/* Headlines across the site breathe a little more */
+.site-shell h1 { line-height: 1.06; }
+.site-shell :is(h2, h3, h4) { line-height: 1.1; }
