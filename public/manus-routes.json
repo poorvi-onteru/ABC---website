@@ -1,0 +1,10 @@
+{
+  "routes": [
+    { "path": "/", "title": "Always Been Closing | B2B sales execution" },
+    { "path": "/services", "title": "Services | Always Been Closing" },
+    { "path": "/products", "title": "AI Tools | Always Been Closing" },
+    { "path": "/ai-tools", "title": "AI Tools | Always Been Closing" },
+    { "path": "/contact", "title": "Contact | Always Been Closing" },
+    { "path": "/404", "title": "Page not found | Always Been Closing" }
+  ]
+}
