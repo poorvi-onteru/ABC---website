@@ -11,7 +11,7 @@ import { serveStatic, setupVite } from "./vite";
 import { razorpayRouter } from "../razorpay";
 import { registerWaitlist } from "../waitlist";
 
-async function startServer() {
+export async function startServer() {
   const app = express();
   const server = createServer(app);
 
@@ -54,6 +54,7 @@ async function startServer() {
     })
   );
   // development mode uses Vite, production mode uses static files
+  if (process.env.VERCEL) return app;
   if (process.env.NODE_ENV === "development") {
     await setupVite(app, server);
   } else {
@@ -66,4 +67,9 @@ async function startServer() {
   server.listen(port, "0.0.0.0", () => console.log(`Server listening on port ${port}`));
 }
 
-startServer().catch(error => { console.error(error); process.exit(1); });
+if (!process.env.VERCEL) {
+  startServer().catch((error) => {
+    console.error(error);
+    process.exit(1);
+  });
+}
