@@ -1,0 +1,19 @@
+{
+  "siteUrl": "https://alwaysbeenclosing.com",
+  "siteName": "Always Been Closing",
+  "routes": [
+    { "path": "/", "title": "Always Been Closing | AI Tools and Lead Generation Services", "description": "Always Been Closing helps businesses find, qualify and close more leads with AI-powered tools and done-for-you lead generation services." },
+    { "path": "/services", "title": "Services", "description": "Explore our lead generation and sales support services, built to help your team reach the right prospects and turn conversations into customers." },
+    { "path": "/products", "title": "Products", "description": "Browse our products for lead sourcing, outreach and sales workflows. Compare what each one does and find the right fit for your business." },
+    { "path": "/ai-tools", "title": "AI Tools", "description": "Discover AI tools that automate prospecting, personalise outreach and save your sales team hours every week. Start with a quick demo." },
+    { "path": "/contact", "title": "Contact Us", "description": "Get in touch with our team for questions, demos or support. Tell us about your business and we will reply within one working day." },
+    { "path": "/privacy-policy", "title": "Privacy Policy", "description": "Read how we collect, use and protect your personal data, and the choices and rights you have over your information." },
+    { "path": "/terms", "title": "Terms and Conditions", "description": "The terms and conditions that apply when you use our website, products and services, including your rights and responsibilities." },
+    { "path": "/refund-policy", "title": "Refund Policy", "description": "Understand when we offer refunds and cancellations for products and services, how to request one, and how long processing takes." },
+    { "path": "/delivery-policy", "title": "Delivery Policy", "description": "Learn how and when we deliver digital products and services after purchase, including timelines and what to do if something is delayed." },
+    { "path": "/cookie-policy", "title": "Cookie Policy", "description": "See which cookies we use on this website, why we use them, and how you can manage or disable them in your browser settings." },
+    { "path": "/disclaimer", "title": "Disclaimer", "description": "Important information about the limits of our content, tools and services, and how you should rely on the information on this website." },
+    { "path": "/lead-data-sourcing", "title": "Lead Data Sourcing", "description": "Find out where our lead data comes from, how it is collected and verified, and how we stay compliant with data protection rules." },
+    { "path": "/grievance-officer", "title": "Grievance Officer", "description": "Contact details and process for raising a complaint or data-related concern with our designated grievance officer." }
+  ]
+}
