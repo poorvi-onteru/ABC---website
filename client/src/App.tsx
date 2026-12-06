@@ -5,6 +5,7 @@ import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
+import RouteSeo from "@/components/RouteSeo";
 
 function Router() {
   return (
@@ -33,6 +34,8 @@ export default function App() {
       <ThemeProvider defaultTheme="light" switchable>
         <TooltipProvider>
           <Toaster />
+          <RouteSeo />
+<Router />
           <Router />
         </TooltipProvider>
       </ThemeProvider>
