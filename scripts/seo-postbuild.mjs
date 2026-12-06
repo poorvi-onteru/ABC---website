@@ -27,7 +27,7 @@ for (const route of cfg.routes) {
 
   const file = route.path === "/"
     ? path.join(outDir, "index.html")
-    : path.join(outDir, route.path, "index.html");
+    : path.join(outDir, route.path + ".html");
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, html);
 }
@@ -46,3 +46,4 @@ fs.writeFileSync(
 );
 
 console.log(`SEO: wrote ${cfg.routes.length} route pages, sitemap.xml, robots.txt`);
+
