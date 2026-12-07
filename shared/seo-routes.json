@@ -1,0 +1,71 @@
+{
+  "siteUrl": "https://www.alwaysbeenclosing.com",
+  "routes": [
+    {
+      "path": "/",
+      "title": "Always Been Closing | Outsourced Sales & Fractional Sales Leadership",
+      "description": "Always Been Closing runs the sales motion for founder-led B2B companies through outsourced closing, fractional sales leadership, and AI-powered prospecting. Built from real sales floors, not theory."
+    },
+    {
+      "path": "/services",
+      "title": "Services: Outsourced Closing & Fractional Sales Leadership | Always Been Closing",
+      "description": "Two ways Always Been Closing runs sales for you: outsourced closing that owns your pipeline end to end, and fractional sales leadership that runs your sales team without a full-time hire."
+    },
+    {
+      "path": "/products",
+      "title": "ABC Scout Engine: AI-Powered Lead Generation | Always Been Closing",
+      "description": "Self-serve AI lead generation from Always Been Closing. ABC Scout Engine finds up to 100 verified prospects matching your ICP, per batch."
+    },
+    {
+      "path": "/ai-tools",
+      "title": "ABC Scout Engine: AI-Powered Lead Generation | Always Been Closing",
+      "description": "Self-serve AI lead generation from Always Been Closing. ABC Scout Engine finds up to 100 verified prospects matching your ICP, per batch.",
+      "canonicalPath": "/products"
+    },
+    {
+      "path": "/contact",
+      "title": "Contact | Book a Call With Always Been Closing",
+      "description": "Book a 20-minute call with Always Been Closing to talk about outsourced closing, fractional sales leadership, or our AI prospecting tools."
+    },
+    {
+      "path": "/privacy-policy",
+      "title": "Privacy Policy | Always Been Closing",
+      "description": "Privacy Policy for Always Been Closing."
+    },
+    {
+      "path": "/terms",
+      "title": "Terms & Conditions | Always Been Closing",
+      "description": "Terms & Conditions for Always Been Closing."
+    },
+    {
+      "path": "/refund-policy",
+      "title": "Refund & Cancellation Policy | Always Been Closing",
+      "description": "Refund & Cancellation Policy for Always Been Closing."
+    },
+    {
+      "path": "/delivery-policy",
+      "title": "Delivery Policy | Always Been Closing",
+      "description": "Delivery Policy for Always Been Closing."
+    },
+    {
+      "path": "/cookie-policy",
+      "title": "Cookie Policy | Always Been Closing",
+      "description": "Cookie Policy for Always Been Closing."
+    },
+    {
+      "path": "/disclaimer",
+      "title": "Disclaimer | Always Been Closing",
+      "description": "Disclaimer for Always Been Closing."
+    },
+    {
+      "path": "/lead-data-sourcing",
+      "title": "Lead-Data Sourcing Statement | Always Been Closing",
+      "description": "Lead-Data Sourcing Statement for Always Been Closing."
+    },
+    {
+      "path": "/grievance-officer",
+      "title": "Grievance Officer | Always Been Closing",
+      "description": "Grievance Officer for Always Been Closing."
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 {
-  "buildCommand": "pnpm run build:static",
+  "buildCommand": "pnpm run build:static && node scripts/seo-postbuild.mjs",
   "outputDirectory": "dist/public",
+  "cleanUrls": true,
   "rewrites": [
     { "source": "/api/:path*", "destination": "/api" },
     { "source": "/(.*)", "destination": "/index.html" }
