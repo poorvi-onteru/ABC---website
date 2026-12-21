@@ -1,9 +1,10 @@
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
+import { useState } from "react";
 import { Route, Switch } from "wouter";
+import { SiteLoader } from "./components/SiteLoader";
 import ErrorBoundary from "./components/ErrorBoundary";
-import RouteSeo from "./components/RouteSeo";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 
@@ -28,14 +29,27 @@ function Router() {
   );
 }
 
+/** Plays the intro loader on every load, then mounts the site underneath as the loader fades out. */
+function LoaderGate({ children }: { children: React.ReactNode }) {
+  const [ready, setReady] = useState(false);
+  const [gone, setGone] = useState(false);
+  return (
+    <>
+      {ready && children}
+      {!gone && <SiteLoader onReveal={() => setReady(true)} onDone={() => setGone(true)} />}
+    </>
+  );
+}
+
 export default function App() {
   return (
     <ErrorBoundary>
       <ThemeProvider defaultTheme="light" switchable>
         <TooltipProvider>
           <Toaster />
-          <RouteSeo />
-          <Router />
+          <LoaderGate>
+            <Router />
+          </LoaderGate>
         </TooltipProvider>
       </ThemeProvider>
     </ErrorBoundary>

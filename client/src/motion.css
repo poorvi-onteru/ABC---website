@@ -1,0 +1,254 @@
+/* ==========================================================================
+   Motion & signature pieces (loaded after index.css so it wins on ties)
+   1. (removed)                     5. Hanging name tag (footer)
+   2. Hero numeral                  6. Footer wordmark glow
+   3. Falling "Closed Won" stamp    7. Pinned "Book a call" pill
+   4. Proof collage
+   ========================================================================== */
+
+
+.is-products-page .collage-section { display: none !important; }
+
+/* --------------------------------------------------------------------------
+   2. Hero numeral: metallic count-up
+   -------------------------------------------------------------------------- */
+.hero-numeral { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 6px 18px; margin-top: 44px; }
+.numeral-figure { display: inline-flex; align-items: baseline; line-height: .82; }
+.numeral-digits,
+.numeral-suffix {
+  font-family: var(--display);
+  font-weight: 800;
+  font-stretch: 80%;
+  font-size: clamp(5rem, 11vw, 9.5rem);
+  letter-spacing: -.05em;
+  font-variant-numeric: tabular-nums;
+  background:
+    linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, .95) 50%, transparent 62%) 0 0 / 250% 100% no-repeat,
+    linear-gradient(180deg, #FFFFFF 0%, #DCE4F7 30%, #7E94CC 52%, #EEF2FC 70%, #A4B8EC 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: numeral-shine 5.5s ease-in-out 2.4s infinite;
+  filter: drop-shadow(0 6px 22px rgba(4, 18, 60, .45));
+}
+.numeral-suffix { margin-left: .02em; }
+.numeral-label {
+  max-width: 190px; padding-bottom: .9rem;
+  font-family: var(--mono); font-size: .7rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--muted); line-height: 1.5;
+}
+@keyframes numeral-shine { 0%, 55% { background-position: 130% 0, 0 0; } 100% { background-position: -70% 0, 0 0; } }
+
+/* --------------------------------------------------------------------------
+   3. Falling "Closed Won" stamp
+   -------------------------------------------------------------------------- */
+.drop-layer { position: absolute; inset: 0; z-index: 4; pointer-events: none; overflow: visible; }
+.drop-item {
+  position: absolute; left: 0; top: 0;
+  display: flex; flex-direction: column; gap: 6px;
+  width: 176px; padding: 12px 16px 12px;
+  background: #FFFFFF; color: #0B2A6B;
+  border: 3px solid #0B2A6B; border-radius: 10px;
+  box-shadow: 0 0 0 3px #FFFFFF, 0 18px 34px -10px rgba(2, 10, 40, .6);
+  pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none;
+  cursor: grab; will-change: transform;
+}
+.drop-item.is-grabbed { cursor: grabbing; box-shadow: 0 0 0 3px #FFFFFF, 0 30px 44px -12px rgba(2, 10, 40, .7); }
+.drop-top, .drop-foot { font-family: var(--mono); font-size: .56rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.drop-main {
+  font-family: var(--display); font-weight: 900; font-stretch: 75%;
+  font-size: 2.6rem; line-height: .86; letter-spacing: -.02em; text-transform: uppercase;
+  padding: 8px 0 6px; border-top: 2px solid #0B2A6B; border-bottom: 2px solid #0B2A6B;
+}
+.drop-foot { display: flex; align-items: center; gap: 7px; opacity: .75; }
+.drop-foot i { width: 6px; height: 6px; border-radius: 50%; background: #0B2A6B; }
+@media (max-width: 899px) { .drop-item { width: 148px; padding: 10px 12px; } .drop-main { font-size: 2.1rem; } }
+
+/* --------------------------------------------------------------------------
+   4. Proof collage
+   -------------------------------------------------------------------------- */
+.collage-section { position: relative; padding: 90px 0 70px; }
+.collage-stage { position: relative; min-height: 780px; }
+.collage-head {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(460px, 36%); text-align: center; z-index: 2;
+}
+.collage-kicker { font-family: var(--mono); font-size: .7rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.collage-head h2 { margin: 14px 0 14px; font-size: clamp(2.6rem, 5.4vw, 4.8rem); line-height: .95; }
+.collage-head p { margin: 0 auto; max-width: 300px; color: var(--muted); font-size: .98rem; line-height: 1.5; }
+
+.collage-card {
+  position: absolute; left: var(--l); top: var(--t);
+  width: 24%; margin: 0; padding: 20px 20px 16px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+  background: #FFFFFF; color: #0A1630; border-radius: 6px;
+  box-shadow: 0 22px 40px -18px rgba(2, 10, 40, .65), 0 0 0 1px rgba(11, 42, 107, .08);
+  transform: rotate(var(--r)); will-change: transform;
+}
+.collage-card--logo { width: 20%; min-height: 170px; align-items: center; justify-content: center; text-align: center; }
+.collage-card--logo .collage-logo { max-width: 78%; max-height: 92px; object-fit: contain; }
+.collage-card.is-dark-logo { background: #0A1020; color: #F2F5FA; }
+.collage-card blockquote {
+  margin: 0; font-size: .95rem; line-height: 1.5; color: #0A1630;
+  display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden;
+}
+.collage-shot { display: block; width: 100%; border-radius: 3px; }
+.collage-caption { display: flex; flex-direction: column; gap: 2px; font-family: var(--mono); font-size: .62rem; letter-spacing: .1em; text-transform: uppercase; }
+.collage-caption b { font-weight: 700; }
+.collage-caption span { opacity: .65; font-weight: 500; }
+.collage-card--logo .collage-caption { margin-top: 12px; align-items: center; }
+
+.site-shell.is-dark .collage-card:not(.is-dark-logo) { background: #0A1020; color: #FFFFFF; box-shadow: 0 22px 40px -18px rgba(0, 0, 0, .9), 0 0 0 1px rgba(255, 255, 255, .22); }
+.site-shell.is-dark .collage-card:not(.is-dark-logo) blockquote { color: #F2F5FA; }
+.site-shell.is-dark .collage-card--logo:not(.is-dark-logo) .collage-logo { background: #FFFFFF; padding: 10px 14px; border-radius: 4px; max-width: 80%; }
+
+@media (max-width: 899px) {
+  .collage-stage { min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .collage-section { padding: 56px 0 40px; }
+  .collage-head { position: static; transform: none; width: auto; grid-column: 1 / -1; order: 0; margin-bottom: 10px; text-align: center; }
+  .collage-head h2 { font-size: clamp(2.4rem, 12vw, 3.2rem); }
+  .collage-head p { margin-left: auto; margin-right: auto; }
+  /* straight, even cards: quotes full width, then the three client logos in one tidy row */
+  .collage-card, .collage-card--logo { position: relative; left: auto; top: auto; width: auto; min-height: 0; transform: none; will-change: auto; }
+  .collage-card--quote { grid-column: 1 / -1; order: 1; padding: 20px 18px 16px; }
+  .collage-card--logo { grid-column: span 1; order: 2; padding: 16px 8px 12px; gap: 8px; justify-content: space-between; }
+  .collage-card--logo .collage-logo { max-width: 100%; max-height: 52px; }
+  .site-shell.is-dark .collage-card--logo:not(.is-dark-logo) .collage-logo { padding: 6px 8px; max-width: 100%; }
+  .collage-card--logo .collage-caption { margin-top: 4px; font-size: .54rem; letter-spacing: .06em; text-align: center; overflow-wrap: anywhere; }
+}
+
+/* --------------------------------------------------------------------------
+   5. Hanging name tag (footer)
+   -------------------------------------------------------------------------- */
+.site-shell .site-footer { position: relative; padding-bottom: 96px; }
+.hang-zone {
+  position: absolute; top: 0; right: clamp(24px, 22%, 330px);
+  width: 0; height: 0; z-index: 3;
+}
+.hang-anchor {
+  position: absolute; left: -9px; top: -2px; width: 18px; height: 8px;
+  background: #FFFFFF; border-radius: 0 0 6px 6px; opacity: .9;
+}
+.hang-rope { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.rope-base { stroke: #5F82D9; }
+.rope-weave { stroke: #A9C2FF; stroke-dasharray: 2 3; }
+.rope-hit { stroke: transparent; stroke-width: 30px; pointer-events: stroke; cursor: grab; touch-action: none; }
+.hang-pivot { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+.hang-tilt { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; will-change: transform; }
+.hang-clip {
+  position: absolute; left: -16px; top: -8px; width: 32px; height: 22px; z-index: 2; pointer-events: none;
+  background: linear-gradient(180deg, #F3F6FF, #AFC0E8); border-radius: 5px; box-shadow: 0 2px 6px rgba(0, 0, 0, .35);
+}
+.hang-card {
+  position: absolute; left: -106px; top: 6px;
+  width: 212px; padding: 40px 20px 18px;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+  background: #FFFFFF; color: #0B2A6B; border-radius: 14px;
+  box-shadow: 0 24px 40px -14px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(11, 42, 107, .1);
+  cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; outline-offset: 4px;
+}
+.hang-card.is-grabbed { cursor: grabbing; box-shadow: 0 34px 50px -14px rgba(0, 0, 0, .7), inset 0 0 0 1px rgba(11, 42, 107, .1); }
+.hang-hint { position: absolute; right: 12px; top: 10px; font-family: var(--mono); font-size: .55rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .45; }
+.hang-slot { position: absolute; top: 14px; left: 50%; width: 46px; height: 8px; margin-left: -23px; border-radius: 6px; background: #0B2A6B; opacity: .18; }
+.hang-stamp { width: 62px; height: 62px; object-fit: contain; margin-bottom: 8px; pointer-events: none; }
+.hang-hello { font-family: var(--mono); font-size: .6rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; opacity: .6; }
+.hang-name { font-family: var(--display); font-weight: 800; font-size: 1.55rem; line-height: .95; letter-spacing: -.035em; }
+.hang-name em { font-style: normal; }
+.hang-role { margin-top: 6px; font-size: .74rem; line-height: 1.35; color: #3B4A6B; }
+.hang-cta {
+  margin-top: 14px; align-self: stretch; text-align: center;
+  padding: 10px 12px; border-radius: 999px; background: #0B2A6B; color: #FFFFFF;
+  font-size: .8rem; font-weight: 600;
+}
+.site-shell.is-dark .hang-card { background: #F2F5FA; }
+@media (max-width: 899px) {
+  .hang-zone { position: relative; right: auto; left: 50%; margin: 0 0 24px; height: 420px; }
+  .hang-zone { top: -35px; }
+  .site-shell .site-footer { padding-top: 0; }
+  .hang-card { width: 196px; left: -98px; }
+}
+@media (min-width: 900px) { .footer-main { min-height: 420px; } }
+
+/* --------------------------------------------------------------------------
+   6. Footer wordmark with cursor-following glow
+   -------------------------------------------------------------------------- */
+.footer-giant { margin: 0 -6px 26px; line-height: 0; user-select: none; }
+.footer-giant svg { display: block; width: 100%; height: auto; overflow: visible; }
+.footer-giant text {
+  font-family: var(--display); font-weight: 900; font-stretch: 75%; letter-spacing: -.02em;
+  /* font-size is set from JS so the word fills the width exactly */
+}
+.site-footer { --fw-base: #1B3F8C; --fw-mid: #4D6FC4; --fw-hot: #C5D4FF; }
+.site-shell.is-dark .site-footer { --fw-base: #2A4C97; --fw-mid: #6485D8; --fw-hot: #D3DEFF; }
+.fw-stop-base { stop-color: var(--fw-base); }
+.fw-stop-mid { stop-color: var(--fw-mid); }
+.fw-stop-hot { stop-color: var(--fw-hot); }
+
+@media (max-width: 520px) { .pinned-cta { bottom: 14px; padding: 12px 18px 12px 14px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .numeral-digits, .numeral-suffix, .pinned-dot { animation: none; }
+  .pinned-cta { transition: opacity .2s ease; }
+}
+
+/* Hero right column: numeral stacked above the signal card */
+.hero-side { align-self: end; margin-bottom: 40px; display: flex; flex-direction: column; gap: 26px; min-width: 0; }
+.hero-side .hero-aside { margin-bottom: 0; align-self: auto; }
+.hero-numeral { margin-top: 0; }
+.numeral-digits, .numeral-suffix { font-size: clamp(4.4rem, 9vw, 8rem); }
+@media (max-width: 1100px) { .hero-side { margin-bottom: 0; max-width: 460px; } }
+
+/* No italics anywhere on the site */
+.site-shell em, .site-shell i, .site-shell cite, .site-shell blockquote, .site-shell address { font-style: normal; }
+
+.collage-section { scroll-margin-top: 90px; }
+.collage-disclosure { max-width: 640px; margin: 0 auto clamp(3rem, 6vw, 5rem); text-align: center; }
+
+/* --------------------------------------------------------------------------
+   8. Peeking name tag (every page)
+   Tucked behind the floating nav with a corner showing. Click it and it drops
+   out on its rope. The layer is clipped at the nav's lower edge, so the tag
+   reads as sliding out from underneath the menu.
+   -------------------------------------------------------------------------- */
+.hang-slide { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+
+.peek-layer {
+  position: fixed; inset: 0; z-index: 990; /* below the header (1000) */
+  pointer-events: none;
+  clip-path: inset(74px 0 0 0);
+}
+.peek-layer .hang-zone--peek {
+  position: absolute; top: 76px; left: auto; margin: 0;
+  right: clamp(112px, 10vw, 200px);
+  width: 0; height: 0; pointer-events: none;
+}
+.peek-layer .hang-slide { transform-origin: 0 0; transition: transform .7s cubic-bezier(.22, 1, .36, 1); }
+.peek-layer .hang-slide:not(.is-open) { transform: translateY(calc(var(--hide, 340px) * -1)) rotate(-8deg); }
+.peek-layer .hang-slide:not(.is-open):hover { transform: translateY(calc(var(--hide, 340px) * -1 + 14px)) rotate(-10deg); }
+.peek-layer .hang-card { pointer-events: auto; }
+.peek-layer .hang-slide:not(.is-open) .hang-card { cursor: pointer; }
+.peek-layer .hang-slide:not(.is-open) .rope-hit { pointer-events: none; }
+.peek-layer .hang-slide:not(.is-open) .hang-hint { opacity: 0; }
+
+.hang-close {
+  position: absolute; left: 10px; top: 8px; width: 24px; height: 24px; padding: 0;
+  display: grid; place-items: center; border-radius: 50%;
+  background: rgba(11, 42, 107, .08); color: #0B2A6B; font-size: 1.1rem; line-height: 1; cursor: pointer;
+  transition: background .18s ease, color .18s ease;
+}
+.hang-close:hover, .hang-close:focus-visible { background: #0B2A6B; color: #FFFFFF; }
+/* bigger invisible touch target so a thumb can hit it */
+.hang-close { z-index: 3; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.hang-close::after { content: ""; position: absolute; inset: -12px; }
+
+/* hidden while the footer's own name tag is on screen */
+.peek-layer { transition: opacity .3s ease, visibility 0s linear 0s; }
+.peek-layer.is-suppressed { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .3s ease, visibility 0s linear .3s; }
+
+@media (max-width: 899px) {
+  .peek-layer .hang-zone--peek { position: absolute; left: auto; right: 112px; top: 76px; margin: 0; height: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .peek-layer .hang-slide { transition: none; }
+}

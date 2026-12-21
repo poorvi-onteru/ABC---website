@@ -1,0 +1,636 @@
+/* ==========================================================================
+   Liquid chrome: nav bar + name tags
+
+   Built from measurements of the reference render (a polished steel capsule):
+
+     outer rim .......... a glassy, slightly translucent steel lip (0-9% of the height)
+     cushion ............ the puffy body: a near-white specular band at ~12-22%,
+                          a smooth satin fall-off to mid grey, a deep dark groove
+                          at ~80-87%, then a reflected light band and a dark edge
+     end caps ........... a bright curved highlight on the left cap, a dimmer one
+                          on the right, and the whole right end falls into shade
+     buttons ............ recessed wells: black hairline, dark trench that is dark
+                          on top and lighter below, a bright lip underneath, and
+                          a satin face inside
+     text ............... charcoal, lightly embossed (a pale line under each glyph)
+
+   Loaded last on purpose so it wins over the older nav rules.
+
+   Performance: the bar is fully static (no cursor-driven repaint) and its shadow is a
+   plain box-shadow, not a filter. A filter on a fixed header that contains a playing
+   video re-rasterises the whole bar on every video frame.
+   - --a is the name tag's tilt, so its reflection slides as it swings.
+   ========================================================================== */
+
+:root {
+
+  /* ---- outer rim (shared by the nav and the name tags) ----
+     bright upper lip, a thin dark seam where the cushion starts, steel sides,
+     and a dark underside that falls away into shadow. */
+  --rim: linear-gradient(180deg,
+    #e6eaef 0, #d3d9e0 1.5px, #a9b2be 3.5px, #8590a0 6px, #6c7787 8px,
+    #566170 50%,
+    #6c7787 calc(100% - 8px), #98a2af calc(100% - 5px), #c9cfd7 calc(100% - 3px),
+    #8a95a3 calc(100% - 1.5px), #5a6574 100%);
+
+  /* ---- cushion for the nav: stops are % of its height (56px on desktop) ---- */
+  --cushion-nav: linear-gradient(180deg,
+    #7c8795 0%, #a3adba 6%, #c4cbd4 13%, #bcc4ce 22%, #a7b0bc 36%,
+    #8f9aa8 52%, #7d8795 68%, #6d7785 82%, #8d97a5 93%, #78828f 100%);
+
+  /* ---- cushion for the tall name tag: same highlight and groove, but pinned
+     to the top and bottom edges in px so the middle stays calm behind the text
+     and the groove sits below the button ---- */
+  --cushion-tag: linear-gradient(180deg,
+    #8e9299 0, #c9ccd2 1.1px, #f3f4f5 2.2px, #f8f8f8 3.3px, #fbfbfb 5.5px, #f5f5f4 7.6px,
+    #edeef0 8.7px, #d6d9dc 9.8px, #bdc1c5 10.9px, #b8bcc2 11.9px, #c0c3c7 13px,
+    #bbbfc4 14.1px, #b6b9be 24px, #b0b3b8 120px, #a7abb0 55%, #9fa2a7 calc(100% - 44px),
+    #919298 calc(100% - 17px), #86888d calc(100% - 14.8px), #7a7c81 calc(100% - 13.7px),
+    #696d72 calc(100% - 12.7px), #53565c calc(100% - 11.6px), #424347 calc(100% - 10.5px),
+    #393a3b calc(100% - 9.5px), #343537 calc(100% - 7.3px), #505458 calc(100% - 6.2px),
+    #676a70 calc(100% - 5.2px), #74757b calc(100% - 4px), #7c8085 calc(100% - 3px),
+    #777b7f calc(100% - 1.9px), #6f7478 100%);
+
+  /* the right end sits in shade, the left end catches the light */
+  --shade-right: linear-gradient(90deg,
+    rgba(22, 26, 32, 0) 56%, rgba(22, 26, 32, .12) 68%, rgba(22, 26, 32, .22) 78%,
+    rgba(22, 26, 32, .28) calc(100% - 56px), rgba(22, 26, 32, .55) calc(100% - 24px), rgba(22, 26, 32, .68) 100%);
+  /* a soft liquid ripple: lighter above the middle, darker below it */
+  --ripple-light: radial-gradient(ellipse 34% 58% at 60% 28%, rgba(255, 255, 255, .2), rgba(255, 255, 255, 0) 100%);
+  --ripple-dark: radial-gradient(ellipse 24% 26% at 62% 64%, rgba(26, 30, 36, .3), rgba(26, 30, 36, 0) 100%);
+  /* the lower band is darker toward the left cap */
+  --shade-left-low: radial-gradient(ellipse 26% 80% at 0% 100%, rgba(26, 30, 36, .5), rgba(26, 30, 36, 0) 100%);
+  /* small polished parts (clasp, anchor, discs) */
+  --chrome-part: linear-gradient(180deg, #ffffff 0%, #e4e8ee 24%, #aab2bf 46%, #4a5262 52%, #8f99ab 62%, #d7dce6 86%, #ffffff 100%);
+  /* blue chrome, matching the CLOSE letters */
+  --chrome-blue: linear-gradient(180deg, #d8e8ff 0%, #6fa6ff 26%, #1d5fe0 48%, #07236b 54%, #3f7fee 72%, #a9cbff 100%);
+  /* gunmetal black glass (hover fill) */
+  --gunmetal: linear-gradient(180deg, #4a5262 0%, #232834 46%, #05070b 52%, #181c25 100%);
+  /* satin face of the recessed buttons */
+  --button-face: linear-gradient(180deg, #d6d8db 0%, #c3c6ca 22%, #b0b3b8 48%, #9fa2a7 70%, #8c8f94 88%, #a0a3a8 100%);
+  --ink-engraved: #181c22;
+}
+
+/* ==========================================================================
+   NAV BAR  -  cut straight from the reference render
+
+   The bar is the reference image itself, not a CSS imitation, so every highlight,
+   reflection and shadow is the original pixel. The text, logo and button label were
+   removed from a copy, and the result is split into five slices that stretch to any
+   width without distorting the metal:
+
+     a  left end cap (fixed)            b  long middle (stretches)
+     cl button's left bezel (fixed)     f  button face (stretches to fit the label)
+     cr button's right bezel + right end cap (fixed)
+
+   Files: /brand/nav/plate-{a,b,cl,f,cr}.webp, 2x the size they are drawn at.
+   All sizes below are the reference's pixels multiplied by --s, so ONE number
+   (--nav-s) resizes the whole bar. The bar is 193px tall at --s: 1.
+   ========================================================================== */
+:root {
+  --nav-s: .43;              /* 0.43 = bar is 83px tall (original .5 = 96px, then .34 = 66px). Try .4 (77px) to .47 (91px) */
+  --nav-face-extra: 36px;    /* how much wider than the reference the button face is */
+  --nav-logo: 39px;
+  --nav-text: .88rem;        /* label size inside the bar; scale it together with --nav-s */
+  --nav-max: 1080px;         /* widest the bar gets (was 1200px) */
+}
+@media (max-width: 899px) {
+  :root { --nav-s: .35; --nav-face-extra: 36px; --nav-logo: 34px; --nav-text: .8rem; }
+}
+
+html body .site-shell.site-shell.site-shell .site-header {
+  --nav-ink: #0d111a;
+  --ink: var(--nav-ink); --muted: var(--nav-ink); --navy: var(--nav-ink); --blue: #0b3fc0;
+  --bg: transparent; --paper: transparent; --surface: transparent;
+  --fx-fill: transparent; --fx-text: var(--nav-ink);
+  background: transparent; color: var(--nav-ink);
+  border: 0; border-radius: 0; padding: 0; top: 12px; box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  width: min(calc(100% - 32px), var(--nav-max));   /* how wide the bar may get on big screens */
+}
+@media (max-width: 767px) {
+  html body .site-shell.site-shell.site-shell .site-header { width: calc(100% - 24px); }
+}
+
+html body .site-shell.site-shell .site-header .nav-shell.chrome-nav {
+  --s: var(--nav-s);
+  --face-w: calc(100px * var(--s) + var(--nav-face-extra));   /* the stretched slice of the button face */
+  position: relative; isolation: isolate;
+  height: calc(193px * var(--s)); min-height: 0;
+  /* left: the logo sits where the reference's emblem is. right: the button sits where the reference's is */
+  padding: 0 calc(69px * var(--s)) 0 calc(92px * var(--s) - var(--nav-logo) / 2);
+  gap: 14px;
+  border: 0; border-radius: 0; background: none; box-shadow: none;
+}
+/* the plate: bar plus the room the original's soft shadow needs (36px above, 130px below, 40px each side) */
+html body .site-shell.site-shell .site-header .nav-shell.chrome-nav::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  left: calc(-40px * var(--s)); right: calc(-40px * var(--s));
+  top: calc(-36px * var(--s)); bottom: calc(-130px * var(--s));
+  border-radius: 0; -webkit-mask-image: none; mask-image: none;
+  background-image:
+    url(/brand/nav/plate-a.webp), url(/brand/nav/plate-cr.webp), url(/brand/nav/plate-cl.webp),
+    url(/brand/nav/plate-f.webp), url(/brand/nav/plate-b.webp);
+  background-repeat: no-repeat;
+  /* the slices overlap their neighbours by 1px so no hairline shows at fractional sizes */
+  background-position:
+    left top,
+    right top,
+    right calc(159px * var(--s) + var(--face-w)) top,
+    right calc(159px * var(--s) - 1px) top,
+    calc(170px * var(--s) - 1px) top;
+  background-size:
+    calc(170px * var(--s)) 100%,
+    calc(159px * var(--s)) 100%,
+    calc(80px * var(--s)) 100%,
+    calc(var(--face-w) + 2px) 100%,
+    calc(100% - 409px * var(--s) - var(--face-w) + 2px) 100%;
+}
+.site-header .nav-shell.chrome-nav::after { content: none; display: none; }
+
+/* brand: engraved into the metal, as in the reference (grey fill, bright lip below, dark lip above) */
+html body .site-shell.site-shell .site-header .wordmark { gap: 10px; }
+html body .site-shell.site-shell .site-header .wordmark span {
+  color: #6b7179; background: none;
+  -webkit-text-fill-color: currentColor; -webkit-text-stroke: 0; filter: none;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .7), 0 -1px 0 rgba(14, 18, 26, .22);
+  font-weight: 600; letter-spacing: 0; font-size: calc(var(--nav-text) + .06rem);
+}
+/* the logo stays the moving video. It is multiplied onto the metal and feathered so no box shows */
+html body .site-shell.site-shell .site-header .nav-logo {
+  width: var(--nav-logo); height: var(--nav-logo);
+  mix-blend-mode: multiply;
+  -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+}
+.site-shell.is-dark .site-header .abc-stamp,
+.dark .site-header .abc-stamp { filter: none; }
+
+/* nothing in the bar is ever allowed to wrap */
+html body .site-shell.site-shell .site-header :is(.wordmark span, .header-cta, .theme-toggle, .main-nav button) { white-space: nowrap; }
+@media (max-width: 1240px) {
+  html body .site-shell.site-shell .site-header .main-nav button { padding: 7px 12px; }
+}
+
+/* links + Dark toggle: crisp solid type, no text-shadow anywhere */
+html body .site-shell.site-shell .site-header .main-nav { gap: 5px; }
+html body .site-shell.site-shell .site-header :is(.main-nav button, .theme-toggle) {
+  --fx-fill: transparent; --fx-text: #111419;
+  color: #111419;
+  font-weight: 500; font-size: var(--nav-text); letter-spacing: -.01em; text-transform: none;
+  text-shadow: none;
+  padding: 7px 15px; border-radius: 9999px; background: transparent;
+  transition: background .25s ease, box-shadow .25s ease;
+}
+html body .site-shell.site-shell .site-header :is(.main-nav button, .theme-toggle)::before { display: none; }
+html body .site-shell.site-shell .site-header :is(.main-nav button, .theme-toggle):hover,
+html body .site-shell.site-shell .site-header :is(.main-nav button, .theme-toggle):focus-visible {
+  color: #111419; text-shadow: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .45), rgba(255, 255, 255, .12));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 0 0 1px rgba(18, 21, 26, .14);
+}
+html body .site-shell.site-shell .site-header :is(.main-nav button, .theme-toggle):focus-visible { outline: 2px solid #0b3fc0; outline-offset: 2px; }
+.site-header .theme-toggle { gap: 7px; padding-left: 12px; padding-right: 14px; }
+.site-header .theme-dot { border-color: #111419; box-shadow: none; }
+
+/* ==========================================================================
+   CTA  -  "Book a call". The bezel and face are part of the plate above; this element
+   just sits exactly over the face and carries the label, plus a hover and press sheen.
+   ========================================================================== */
+html body .site-shell.site-shell.site-shell .site-header .header-cta.chrome-cta {
+  --fx-fill: transparent; --fx-text: #0d1014;
+  position: relative; isolation: isolate; flex: none; overflow: visible;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  width: calc(197px * var(--s) + var(--nav-face-extra)); height: calc(65px * var(--s)); min-height: 0;
+  margin: 0 0 0 2px; padding: 0;
+  background: none; border: 0; border-radius: 9999px; box-shadow: none;
+  color: #0d1014; font-weight: 600; font-size: var(--nav-text); letter-spacing: -.005em; white-space: nowrap;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .35);
+  transition: transform .12s ease;
+}
+html body .site-shell.site-shell.site-shell .site-header .header-cta.chrome-cta::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  border-radius: inherit; opacity: 0; transition: opacity .2s ease;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .08) 70%, rgba(255, 255, 255, 0));
+}
+html body .site-shell.site-shell.site-shell .site-header .header-cta.chrome-cta::after { content: none; }
+html body .site-shell.site-shell.site-shell .site-header .header-cta.chrome-cta:hover { background: none; color: #0d1014; }
+html body .site-shell.site-shell.site-shell .site-header .header-cta.chrome-cta:hover::before { opacity: 1; }
+html body .site-shell.site-shell.site-shell .site-header .header-cta.chrome-cta > span:not(.roll) { display: inline-block; transition: transform .2s ease; }
+html body .site-shell.site-shell.site-shell .site-header .header-cta.chrome-cta:hover > span:not(.roll) { transform: translate(1px, -1px); }
+html body .site-shell.site-shell.site-shell .site-header .header-cta.chrome-cta:active { transform: translateY(1px); }
+html body .site-shell.site-shell.site-shell .site-header .header-cta.chrome-cta:active::before {
+  opacity: 1; background: linear-gradient(180deg, rgba(10, 14, 22, .28), rgba(10, 14, 22, .04) 60%, rgba(255, 255, 255, .12));
+}
+html body .site-shell.site-shell.site-shell .site-header .header-cta.chrome-cta:focus-visible { outline: 2px solid #0b3fc0; outline-offset: 6px; }
+/* the menu button (shown when the links collapse) sits to the left of the CTA, which must stay last */
+html body .site-shell .site-header .nav-actions { gap: 14px; }
+html body .site-shell .site-header .menu-toggle { order: -1; }
+.site-header .menu-toggle { color: #111419; }
+
+/* the button on the name tag keeps the original recessed well (its own rules, separate from the nav CTA) */
+.site-shell .hang-cta,
+.hang-cta {
+  --fx-fill: var(--gunmetal); --fx-text: #ffffff;
+  background: var(--button-face);
+  color: var(--ink-engraved);
+  border: 0;
+  border-radius: 999px;
+  font-weight: 600;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .55), 0 0 1px rgba(255, 255, 255, .2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .9),
+    inset 0 -1px 0 rgba(255, 255, 255, .3),
+    inset 0 2px 3px rgba(255, 255, 255, .16),
+    inset 0 -4px 5px rgba(20, 24, 30, .12),
+    0 0 0 1px #090c10,
+    0 1px 0 3px #62666c,
+    0 0 0 4px #3f4247,
+    0 -1px 0 5px rgba(255, 255, 255, .5),
+    0 1px 0 5px #c3c6ca,
+    0 2px 0 6px rgba(52, 56, 62, .9),
+    0 7px 9px 3px rgba(0, 0, 0, .26);
+}
+
+/* ---- the peeking name tag emerges from under the nav's lower edge ---- */
+:root { --nav-bottom: calc(193px * var(--nav-s) + 13.5px); --nav-w: min(100vw - 32px, var(--nav-max)); }
+.peek-layer { clip-path: inset(calc(var(--nav-bottom) - 6px) 0 0 0); }
+/* anchored 200px in from the nav's right end, so the tag always sits under the straight part
+   of the bar and never pokes out beside the rounded end cap */
+.peek-layer .hang-zone--peek {
+  top: calc(var(--nav-bottom) - 4px);
+  right: calc((100vw - var(--nav-w)) / 2 + 200px);
+}
+
+/* mobile */
+@media (max-width: 899px) {
+  :root { --nav-bottom: calc(193px * var(--nav-s) + 11.8px); --nav-w: calc(100vw - 24px); }
+  html body .site-shell.site-shell .site-header { top: 10px; }
+}
+
+/* Below 1100px the links collapse into the hamburger (the inline bar needs ~1000px of room
+   for the brand, five links, the toggle and the CTA). 768-1100 gets the same menu the
+   phone uses; the old rules only did this under 768. */
+@media (max-width: 1100px) {
+  html body .site-shell .site-header .menu-toggle { display: block; }
+  html body .site-shell .site-header .main-nav {
+    display: none; position: absolute; left: 0; right: 0; margin: 0;
+    flex-direction: column; align-items: stretch; gap: 2px;
+  }
+  html body .site-shell .site-header .main-nav.is-open { display: flex; }
+  html body .site-shell .site-header .main-nav {
+    top: calc(100% + 14px);
+    background: linear-gradient(180deg, #f4f6f8 0%, #dde2e8 40%, #bfc7d1 100%);
+    border: 0;
+    border-radius: 28px;
+    padding: 14px;
+    box-shadow:
+      0 0 0 1px rgba(24, 30, 38, .55),
+      0 0 0 6px #c6cdd6,
+      0 0 0 7px rgba(24, 30, 38, .35),
+      inset 0 1px 0 #ffffff,
+      0 22px 32px -10px rgba(0, 0, 0, .5);
+  }
+  html body .site-shell .site-header .main-nav button { text-align: left; padding: 13px 16px; }
+  /* the opened menu is a touch target: keep its links full size, only the bar itself got thinner */
+  html body .site-shell.site-shell .site-header .main-nav button { font-size: .95rem; padding: 13px 16px; }
+}
+
+@media (max-width: 520px) {
+  html body .site-shell.site-shell.site-shell .site-header .header-cta.chrome-cta { gap: 4px; }
+  html body .site-shell.site-shell .site-header .theme-toggle { padding: 6px 7px; }
+}
+
+/* ==========================================================================
+   NAME TAGS (the peeking one under the nav, and the footer one)
+   The same capsule metal, hanging on a polished steel cable.
+   ========================================================================== */
+.hang-anchor {
+  left: -20px; top: -4px; width: 40px; height: 15px; opacity: 1;
+  background: var(--chrome-part);
+  border-radius: 0 0 12px 12px;
+  box-shadow: 0 0 0 1px rgba(7, 10, 17, .85), inset 0 1px 0 #fff, 0 4px 6px rgba(0, 0, 0, .5);
+}
+
+/* the cable: a polished steel wire */
+.hang-rope { filter: drop-shadow(1px 3px 2px rgba(0, 0, 0, .55)); }
+.rope-base { stroke: #2a303c; }
+.rope-weave { stroke: #d3d9e4; stroke-dasharray: none; }
+
+/* the clasp: a small polished capsule */
+.hang-clip {
+  left: -19px; top: -10px; width: 38px; height: 26px; border-radius: 13px;
+  background: var(--chrome-part);
+  box-shadow: 0 0 0 1px rgba(7, 10, 17, .85), inset 0 1px 0 #fff, inset 0 -1px 2px rgba(0, 0, 0, .45), 0 4px 6px rgba(0, 0, 0, .5);
+}
+.hang-clip::after {
+  content: ""; position: absolute; left: 50%; top: 7px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #4b5363, #05070b 70%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .85), inset 0 1px 2px #000;
+}
+
+/* the card: glassy rim + cushion, exactly like the nav */
+.site-shell .hang-card,
+.site-shell.is-dark .hang-card,
+.hang-card {
+  --shx: calc(50% + var(--a, 0) * 170%);   /* the reflection slides as the tag tilts */
+  top: 9px;
+  padding: 54px 26px 24px;
+  border-radius: 34px;
+  color: var(--ink-engraved);
+  background: var(--rim);
+  border: 0;
+  box-shadow:
+    0 0 0 1px rgba(8, 11, 15, .3),
+    inset 0 1px 0 rgba(255, 255, 255, .32),
+    inset 0 0 0 1px rgba(255, 255, 255, .07),
+    0 3px 3px rgba(0, 0, 0, .45),
+    0 30px 36px -16px rgba(0, 0, 0, .7);
+}
+.hang-card.is-grabbed {
+  box-shadow:
+    0 0 0 1px rgba(8, 11, 15, .3),
+    inset 0 1px 0 rgba(255, 255, 255, .32),
+    inset 0 0 0 1px rgba(255, 255, 255, .07),
+    0 5px 5px rgba(0, 0, 0, .45),
+    0 42px 48px -16px rgba(0, 0, 0, .75);
+}
+.hang-card::before {
+  content: ""; position: absolute; inset: 6px; z-index: 0; pointer-events: none;
+  border-radius: 28px;
+  background:
+    linear-gradient(108deg, rgba(255, 255, 255, 0) calc(var(--shx) - 26%), rgba(255, 255, 255, .5) var(--shx), rgba(255, 255, 255, 0) calc(var(--shx) + 18%)),
+    /* bright crescent down the left edge, shaded right edge, like the nav's end caps */
+    linear-gradient(90deg, rgba(18, 22, 28, 0) 0, rgba(255, 255, 255, 0) 7px, rgba(255, 255, 255, .5) 12px, rgba(255, 255, 255, 0) 20px),
+    linear-gradient(270deg, rgba(18, 22, 28, .5) 0, rgba(18, 22, 28, .22) 14px, rgba(18, 22, 28, 0) 38%),
+    var(--cushion-tag);
+  box-shadow:
+    0 0 0 1px rgba(58, 64, 72, .45),
+    inset 0 1px 0 rgba(255, 255, 255, .5),
+    inset 0 -1px 0 rgba(255, 255, 255, .12);
+}
+.hang-card > :not(.hang-slot):not(.hang-hint):not(.hang-close) { position: relative; z-index: 1; }
+.hang-card > :is(.hang-slot, .hang-hint, .hang-close) { z-index: 2; }
+
+/* the slot the lanyard would pass through: a recessed capsule */
+.hang-slot {
+  top: 20px; width: 56px; height: 11px; margin-left: -28px; border-radius: 8px;
+  background: linear-gradient(180deg, #07090d, #262c37); opacity: 1;
+  box-shadow: inset 0 2px 3px #000, 0 1px 0 rgba(255, 255, 255, .9);
+}
+
+.hang-stamp { filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .85)); opacity: .92; }
+.hang-hello { color: #2a3140; opacity: 1; text-shadow: 0 1px 0 rgba(255, 255, 255, .6); }
+.hang-name { color: #0a0d15; text-shadow: 0 1px 0 rgba(255, 255, 255, .65); }
+.hang-name em {
+  background: var(--chrome-blue); -webkit-background-clip: text; background-clip: text;
+  color: transparent; -webkit-text-fill-color: transparent; text-shadow: none;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .7));
+}
+.hang-role { color: #1f2736; text-shadow: 0 1px 0 rgba(255, 255, 255, .55); }
+.hang-hint { color: #2a3140; opacity: .75; text-shadow: 0 1px 0 rgba(255, 255, 255, .6); }
+
+/* button on the tag: same recessed well as the nav (shared rules above) */
+.hang-cta { margin: 20px 7px 8px; }
+
+/* close button on the peeking tag: a small chrome disc */
+.hang-close {
+  background: var(--chrome-part); color: var(--ink-engraved); border: 0;
+  box-shadow: 0 0 0 1px rgba(7, 10, 17, .8), inset 0 1px 0 #fff, 0 2px 3px rgba(0, 0, 0, .4);
+}
+.hang-close:hover, .hang-close:focus-visible { background: var(--gunmetal); color: #fff; }
+
+@media (max-width: 899px) {
+  .hang-card { padding-top: 52px; }
+}
+
+/* ==========================================================================
+   NAME TAG v2  -  same liquid chrome as the navbar, same type as the home page
+   Applies to both tags (the peeking one under the nav and the footer one).
+     card      the nav's vertical chrome bands, stretched to the tag's height
+     ::before  curved edge reflections (dark contour + bright arc, like the nav's end caps)
+               plus the sliding sheen that follows the tilt
+     name      Archivo 900, uppercase, tracked: the headline's type, in dark-to-silver
+               embossed metal like the nav brand
+     button    the nav CTA: sunken groove + gunmetal pill
+   ========================================================================== */
+html body .site-shell.site-shell .hang-card {
+  padding: 54px 24px 24px;
+  border: 0; border-radius: 34px; color: #111419;
+  background: linear-gradient(180deg, #3a3f47 0%, #6d7480 3.5%, #eef2f6 8%, #ffffff 11%, #c7cdd6 18%, #aeb5bf 44%, #9aa1ac 60%, #454b54 74%, #0f1216 85%, #2c313a 92%, #b8c0ca 97%, #e6ebf0 100%);
+  box-shadow:
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.85),
+    inset 0 -1.5px 2px rgba(255, 255, 255, 0.65),
+    inset 0 5px 10px rgba(15, 18, 22, 0.55),
+    inset 0 -7px 12px rgba(5, 7, 10, 0.9),
+    0 18px 34px -10px rgba(0, 0, 0, 0.85),
+    0 4px 10px rgba(0, 0, 0, 0.6);
+}
+html body .site-shell.site-shell .hang-card.is-grabbed {
+  box-shadow:
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.85),
+    inset 0 -1.5px 2px rgba(255, 255, 255, 0.65),
+    inset 0 5px 10px rgba(15, 18, 22, 0.55),
+    inset 0 -7px 12px rgba(5, 7, 10, 0.9),
+    0 30px 46px -12px rgba(0, 0, 0, 0.9),
+    0 6px 14px rgba(0, 0, 0, 0.6);
+}
+html body .site-shell.site-shell .hang-card::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  border-radius: inherit; box-shadow: none;
+  background:
+    /* sheen that slides as the tag tilts */
+    linear-gradient(108deg, rgba(255, 255, 255, 0) calc(var(--shx) - 22%), rgba(255, 255, 255, .32) var(--shx), rgba(255, 255, 255, 0) calc(var(--shx) + 14%)),
+    /* left edge: dark contour, then a bright arc just inside it */
+    linear-gradient(90deg, rgba(10, 12, 16, .7) 0, rgba(10, 12, 16, 0) 7px, rgba(255, 255, 255, .8) 12px, rgba(255, 255, 255, 0) 24px),
+    /* right edge: the same, mirrored */
+    linear-gradient(270deg, rgba(10, 12, 16, .7) 0, rgba(10, 12, 16, 0) 7px, rgba(255, 255, 255, .8) 12px, rgba(255, 255, 255, 0) 24px);
+}
+
+/* hardware: anchor + clasp in the same metal */
+.hang-anchor, .hang-clip {
+  background: linear-gradient(180deg, #eef2f6 0%, #aeb5bf 45%, #454b54 90%, #2c313a 100%);
+}
+
+/* type: crisp, no blurry shadows */
+html body .site-shell .hang-hello {
+  color: #111419; opacity: .78; text-shadow: none;
+  font-family: var(--mono); font-weight: 700; letter-spacing: .14em;
+}
+html body .site-shell .hang-name {
+  display: block; text-wrap: balance;
+  font-family: var(--display); font-weight: 900; font-stretch: 100%;
+  font-size: 1.12rem; line-height: 1.04; letter-spacing: .045em; text-transform: uppercase;
+  color: transparent; text-shadow: none;
+  background: linear-gradient(180deg, #1c1d21 0%, #4a4c52 55%, #7d7f85 100%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .7));
+}
+html body .site-shell .hang-name em {
+  font-style: normal;
+  background: linear-gradient(180deg, #0f1216 0%, #2c3138 60%, #5c5f66 100%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  filter: none; text-shadow: none;
+}
+html body .site-shell .hang-role {
+  color: #111419; text-shadow: none; font-weight: 500; letter-spacing: -.005em;
+}
+html body .site-shell .hang-hint { color: #111419; opacity: .7; text-shadow: none; }
+
+/* the recessed lanyard slot */
+.hang-slot { background: linear-gradient(180deg, #08090b, #2a2c31); box-shadow: inset 0 2px 3px #000, 0 1px 0 rgba(255, 255, 255, .85); }
+
+/* button: the nav's sunken groove + gunmetal pill */
+html body .site-shell.site-shell .hang-cta {
+  position: relative; isolation: isolate; overflow: visible;
+  margin: 26px 10px 10px;
+  --fx-fill: transparent; --fx-text: #0d1014;
+  background: none; border: 0; border-radius: 9999px; box-shadow: none;
+  color: #0d1014; font-weight: 600; text-shadow: none;
+}
+html body .site-shell.site-shell .hang-cta::before {
+  content: ""; position: absolute; inset: -5px; z-index: -2; border-radius: 9999px;
+  left: -5px; top: -5px; width: auto; height: auto; transform: none; opacity: 1;
+  background: linear-gradient(180deg, #12151a 0%, #2a2f37 45%, #7c8490 85%, #d5dce4 100%);
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.95), inset 0 -1px 2px rgba(255, 255, 255, 0.5), 0 1px 2px rgba(255, 255, 255, 0.7);
+}
+html body .site-shell.site-shell .hang-cta::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: 9999px;
+  background: linear-gradient(180deg, #525862 0%, #e8edf2 12%, #ffffff 16%, #8e96a2 28%, #6e7580 58%, #474d56 84%, #23272e 93%, #9aa2ae 100%);
+  box-shadow: inset 0 1.5px 1.5px rgba(255, 255, 255, 0.95), inset 0 -2px 3px rgba(10, 12, 16, 0.9), 0 3px 6px rgba(0, 0, 0, 0.75);
+}
+html body .site-shell.site-shell .hang-card:hover .hang-cta::after {
+  background: linear-gradient(180deg, #626872 0%, #eef2f6 12%, #ffffff 16%, #9aa2ae 28%, #7a818c 58%, #555b64 84%, #2e333a 93%, #a6aeba 100%);
+}
+
+/* close button on the peeking tag: a small chrome disc in its own groove */
+html body .site-shell .hang-close {
+  background: linear-gradient(180deg, #eef2f6 0%, #aeb5bf 50%, #454b54 100%); color: #0d1014; border: 0;
+  box-shadow: 0 0 0 2px #12151a, 0 1px 2px 2px rgba(255, 255, 255, .55), inset 0 1px 0 #fff, 0 3px 4px rgba(0, 0, 0, .5);
+}
+html body .site-shell .hang-close:hover, html body .site-shell .hang-close:focus-visible {
+  background: linear-gradient(180deg, #5b626c, #23272e); color: #fff;
+}
+@media (max-width: 899px) { html body .site-shell.site-shell .hang-card { padding-top: 52px; } }
+
+/* ==========================================================================
+   PEEKING TAG v3  -  lives in the top-right corner
+     closed  the tag waits just off the right edge; only a flat, horizontal
+             "Pull me" pill sticks out of the corner (no tilt, no diagonal)
+     open    the tag drops out on its rope, hung from the top-right corner
+   ========================================================================== */
+html body .peek-layer { clip-path: none; }
+html body .peek-layer .hang-zone--peek { top: 0; right: 120px; }   /* tag's right edge sits 14px from the screen edge */
+html body .peek-layer .hang-slide:not(.is-open),
+html body .peek-layer .hang-slide:not(.is-open):hover { transform: translateX(360px); }
+@media (max-width: 899px) { html body .peek-layer .hang-zone--peek { right: 110px; } }
+
+.peek-pill {
+  --ph: 46px;   /* the artwork is 155px tall, its caps are 120px wide: caps are drawn at ph * 120 / 155 */
+  --cap: calc(var(--ph) * 120 / 155);
+  position: absolute; right: -44px; top: calc(var(--nav-bottom) + 44px); z-index: 4;
+  pointer-events: auto; display: flex; align-items: center; gap: 8px;
+  height: var(--ph); padding: 0 58px 0 26px; border: 0; background-color: transparent; cursor: pointer;
+  font-family: var(--body); font-size: .82rem; font-weight: 600; letter-spacing: 0; text-transform: none;
+  color: #0d111a; text-shadow: 0 1px 0 rgba(255, 255, 255, .55); white-space: nowrap; touch-action: manipulation;
+  /* the same bezelled capsule as the button on the name tag and in the nav */
+  background-image: url(/brand/pill-l.webp), url(/brand/pill-r.webp), url(/brand/pill-m.webp);
+  background-repeat: no-repeat;
+  background-position: left top, right top, calc(var(--cap) - 1px) top;
+  background-size: var(--cap) 100%, var(--cap) 100%, calc(100% - 2 * var(--cap) + 2px) 100%;
+  filter: drop-shadow(-5px 8px 8px rgba(0, 0, 0, .55)) drop-shadow(0 1px 2px rgba(0, 0, 0, .5));
+  transition: transform .45s cubic-bezier(.22, 1, .36, 1);
+  animation: peek-nudge 6s ease-in-out 3s infinite;
+}
+.peek-pill-arrow { font-size: 1.15rem; line-height: 1; margin-top: -2px; font-weight: 500; }
+.peek-pill:hover, .peek-pill:focus-visible { transform: translateX(-8px); animation: none; }
+.peek-pill:focus-visible { outline: 2px solid #0b3fc0; outline-offset: 3px; border-radius: 999px; }
+.peek-layer.is-open .peek-pill { transform: translateX(130%); pointer-events: none; animation: none; }
+@keyframes peek-nudge { 0%, 88%, 100% { transform: translateX(0); } 92% { transform: translateX(-9px); } 96% { transform: translateX(-2px); } }
+@media (max-width: 899px) { .peek-pill { top: calc(var(--nav-bottom) + 28px); --ph: 40px; font-size: .76rem; } }
+@media (prefers-reduced-motion: reduce) { .peek-pill { animation: none; } }
+
+/* ==========================================================================
+   NAME TAG v4  -  the tag is a pixel-exact render (public/brand/tag.webp).
+   The metal, embossing, seal, clasp and button are all in the image; the
+   markup only adds an invisible hit area over "Book a call", the close
+   button, and screen-reader text. The cable is a flat silver strap.
+   ========================================================================== */
+html body .site-shell.site-shell.site-shell .hang-zone { --tag-w: 184px; }
+html body .site-shell.site-shell.site-shell .hang-card {
+  width: var(--tag-w); height: auto; left: calc(var(--tag-w) / -2); top: -1px;
+  padding: 0; gap: 0; display: block; background: none; border: 0; border-radius: 0; box-shadow: none; outline-offset: 2px;
+  aspect-ratio: 587 / 970;
+}
+html body .site-shell.site-shell.site-shell .hang-card::before,
+html body .site-shell.site-shell.site-shell .hang-card::after,
+.hang-clip, .hang-slot, .hang-stamp, .hang-hello, .hang-name, .hang-role, .hang-hint { display: none !important; }
+html body .site-shell.site-shell.site-shell .hang-card.is-grabbed { box-shadow: none; }
+html body .site-shell.site-shell.site-shell .hang-card > * { position: absolute; z-index: auto; }
+html body .site-shell.site-shell.site-shell .hang-card > .hang-tag-img {
+  position: static; display: block; width: 100%; height: 100%; pointer-events: none; user-select: none;
+  filter: drop-shadow(0 16px 14px rgba(0, 0, 0, .42)) drop-shadow(0 2px 2px rgba(0, 0, 0, .35));
+  transition: filter .2s ease;
+}
+html body .site-shell.site-shell.site-shell .hang-card.is-grabbed > .hang-tag-img {
+  filter: drop-shadow(0 26px 22px rgba(0, 0, 0, .5)) drop-shadow(0 2px 2px rgba(0, 0, 0, .35));
+}
+html body .site-shell.site-shell.site-shell .hang-card > .hang-cta {
+  left: 16.7%; top: 77.5%; width: 67.3%; height: 13%; margin: 0; padding: 0; border-radius: 999px;
+  background: transparent; box-shadow: none; border: 0; z-index: 2; cursor: pointer;
+}
+html body .site-shell.site-shell.site-shell .hang-card > .hang-cta::before,
+html body .site-shell.site-shell.site-shell .hang-card > .hang-cta::after { display: none; }
+html body .site-shell.site-shell.site-shell .hang-card > .hang-close {
+  left: 9%; top: 11.5%; z-index: 3; width: 22px; height: 22px;
+}
+.hang-sr {
+  position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+/* the strap: flat brushed silver, thinning as it stretches */
+.hang-rope { filter: drop-shadow(1px 3px 2px rgba(0, 0, 0, .5)); }
+.rope-base { stroke: #4b515b; }
+.rope-weave { stroke: #b7bcc5; stroke-dasharray: none; }
+@media (max-width: 899px) {
+  html body .site-shell.site-shell.site-shell .hang-zone { --tag-w: 168px; }
+  html body .site-shell.site-shell.site-shell .hang-card { width: var(--tag-w); left: calc(var(--tag-w) / -2); padding: 0; }
+}
+@media (max-width: 899px) { html body .peek-layer .hang-zone--peek { right: 124px; } }
+
+/* ==========================================================================
+   NAV READABILITY  -  everything in the bar is darker, heavier and a touch larger,
+   so it reads clearly against the silver at any scroll position.
+   ========================================================================== */
+:root { --nav-ink-strong: #04060a; --nav-face-extra: 52px; --nav-logo: 44px; --nav-text: .96rem; }
+@media (max-width: 899px) { :root { --nav-face-extra: 50px; --nav-logo: 38px; --nav-text: .86rem; } }
+
+/* brand name */
+html body .site-shell.site-shell.site-shell .site-header .wordmark span {
+  color: var(--nav-ink-strong); font-weight: 750; letter-spacing: -.01em;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .75), 0 -1px 0 rgba(0, 0, 0, .18);
+}
+/* the moving logo: darker, higher contrast, a wider solid core so the edge doesn't wash out */
+html body .site-shell.site-shell.site-shell .site-header .nav-logo {
+  filter: contrast(1.55) brightness(.72) saturate(1.2);
+  -webkit-mask-image: radial-gradient(closest-side, #000 78%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 78%, transparent 100%);
+}
+/* links and the theme toggle */
+html body .site-shell.site-shell.site-shell .site-header :is(.main-nav button, .theme-toggle) {
+  --fx-text: var(--nav-ink-strong); color: var(--nav-ink-strong);
+  font-weight: 700; letter-spacing: -.005em;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .6);
+}
+html body .site-shell.site-shell.site-shell .site-header :is(.main-nav button, .theme-toggle):hover,
+html body .site-shell.site-shell.site-shell .site-header :is(.main-nav button, .theme-toggle):focus-visible { color: var(--nav-ink-strong); }
+.site-header .theme-dot { border-width: 2px; border-color: var(--nav-ink-strong); }
+/* the Book a call label */
+html body .site-shell.site-shell.site-shell .site-header .header-cta.chrome-cta {
+  --fx-text: var(--nav-ink-strong); color: var(--nav-ink-strong); font-weight: 750;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .55);
+}
+html body .site-shell.site-shell.site-shell .site-header .header-cta.chrome-cta:hover { color: var(--nav-ink-strong); }
+/* the menu icon on small screens */
+.site-header .menu-toggle { color: var(--nav-ink-strong); }
+.site-header .menu-toggle span { height: 3px !important; border-radius: 2px; }

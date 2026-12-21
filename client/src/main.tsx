@@ -7,17 +7,22 @@ import superjson from "superjson";
 import App from "./App";
 import { startLogin } from "./const";
 import "./index.css";
+import "./motion.css";
+import "./play.css";
+import "./chrome.css";
+import "./stack.css";
 import AOS from 'aos';
 import 'aos/dist/aos.css';
 
 
 // --- AOS Initialization ---
 AOS.init({
-  duration: 1000,           // Slightly longer duration for a luxurious, unhurried glide
-  easing: 'ease-out-cubic', // Smooth deceleration curve
-  once: false,              // Enables repeatable scrolling in both directions
-  mirror: true,             // Triggers smooth exit animations when scrolling back up
-  offset: 40,               // Triggers earlier so elements glide in smoothly before hitting view
+  duration: 700,
+  easing: 'ease-out-cubic',
+  once: true,      // animate each block once: re-running on every scroll direction change was costly
+  mirror: false,
+  offset: 40,
+  disable: () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
 });
 
 // Force AOS to track positions dynamically during scroll

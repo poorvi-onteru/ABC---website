@@ -1,0 +1,49 @@
+/* ==========================================================================
+   STACKED PAGES
+   Every section is a full-screen "page". Scrolling doesn't carry the old page away:
+   the next one slides up over it and takes over, while the old one stays put underneath
+   and dims. Needs useStackedPages (it sets --stick and --cover).
+
+   Tunables:
+     --stack-radius   rounded top corners of an incoming page
+     --stack-dim      how dark a page gets once it is fully covered (0 to 1)
+   ========================================================================== */
+main.is-stacked {
+  --stack-radius: clamp(22px, 3.2vw, 40px);
+  --stack-dim: .6;
+}
+/* the content column is narrower than the screen, so the page surface is drawn full-bleed
+   behind it (a ::before 100vw wide, centred) */
+main.is-stacked > .stack-panel {
+  position: sticky; top: var(--stick, 0px);
+  z-index: 1; isolation: isolate;
+}
+main.is-stacked > .stack-panel::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 100vw; margin-left: -50vw; z-index: -1;
+  background: var(--canvas, var(--bg));
+  border-radius: var(--stack-radius) var(--stack-radius) 0 0;
+  box-shadow: 0 -28px 60px -12px rgba(0, 0, 0, .55);
+  pointer-events: none;
+}
+/* the first page keeps the home artwork showing through, so it paints no surface of its own */
+main.is-stacked > .hero.stack-panel::before { content: none; }
+
+/* a covered page dims as the next one climbs over it */
+main.is-stacked > .stack-panel::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 100vw; margin-left: -50vw; z-index: 50;
+  background: #000; opacity: calc(var(--cover, 0) * var(--stack-dim)); pointer-events: none;
+}
+
+/* fully covered pages skip painting (set by useStackedPages) */
+main.is-stacked > .stack-panel.is-covered > * { visibility: hidden; }
+
+/* the ticker rides on top of the hero while it scrolls over it */
+main.is-stacked > .ticker-wrap { position: relative; z-index: 2; }
+
+/* pages that fill the screen */
+main.is-stacked > .services-section { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; }
+main.is-stacked > .contact-section { min-height: 100svh; align-content: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  main.is-stacked > .stack-panel::after { display: none; }
+}
