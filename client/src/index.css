@@ -118,7 +118,9 @@ body::after {
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: linear-gradient(var(--home-wash), var(--home-wash));
+  background:
+    linear-gradient(var(--home-wash), var(--home-wash)),
+    url("/backgrounds/home-bg.jpg") center / cover no-repeat;
 }
 
 /* Keep all page content above the background layer */
@@ -165,7 +167,7 @@ main {
 [data-reveal="card"] { transform: translateY(18px); transition-delay: .12s; }
 [data-reveal="card"] + [data-reveal="card"] { transition-delay: .22s; }
 [data-reveal].is-visible { opacity: 1; transform: none; }
-[data-reveal] * { will-change: opacity; }
+/* (no will-change on every child: it made one GPU layer per word) */
 
 [data-aos="reveal-up"] {
   transform: translateY(40px);
@@ -278,7 +280,7 @@ main {
 
 h1, h2, h3, h4 { font-family: var(--display); font-weight: 600; letter-spacing: -.045em; margin: 0; }
 h1 { max-width: 800px; margin: 28px 0 28px; font-size: clamp(2.8rem, 9.2vw, 8.6rem); line-height: .9; }
-h1 em, h2 em, h3 em, h4 em { font-weight: 600; font-style: italic; color: var(--navy); }
+h1 em, h2 em, h3 em, h4 em { font-weight: 600; font-style: normal; color: var(--navy); }
 
 .section-label { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: .7rem; font-weight: 600; letter-spacing: .13em; text-transform: uppercase; font-family: var(--mono); }
 
@@ -1137,7 +1139,7 @@ h1 em, h2 em, h3 em, h4 em { font-style: normal; font-weight: inherit; color: va
   color: var(--ink);
 }
 .hero::before, .hero::after { content: ""; position: absolute; top: -90px; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%); }
-.hero::before { z-index: -2; }
+.hero::before { z-index: -2; background: url("/backgrounds/hero-bg.jpg") center / cover no-repeat; }
 .hero::after { z-index: -1; background: rgba(7, 14, 31, 0.5); }
 .site-shell .hero .primary-button { color: #0B2A6B; --fx-fill: #0B2A6B; --fx-text: #FFFFFF; }
 .site-shell .hero .hero-aside { background: #101C36; border-color: rgba(255, 255, 255, 0.2); }
@@ -1519,3 +1521,211 @@ body { background: transparent; }
 .site-shell .hero-lede,
 .site-shell .section-intro p,
 .site-shell .contact-copy p { line-height: 1.75; }
+/* ==========================================================================
+   Hero redesign: calmer, one focal point, moving backdrop
+   --------------------------------------------------------------------------
+   The hero now holds a label, the headline, one line of copy, one button and a
+   single proof row. The page behind it is a flat colour instead of a busy photo,
+   so the hero video is the only thing that moves.
+   ========================================================================== */
+
+/* Page background: flat colour (the old photo is no longer used) */
+.site-shell.is-light { --scrim: transparent; --bg-image: none; }
+.site-shell.is-dark  { --scrim: transparent; --bg-image: none; }
+.site-shell { overflow-x: clip; }
+
+/* Header: hairline edge, softer shadow */
+.site-shell.is-light .site-header,
+.site-shell.is-dark .site-header {
+  border-width: 1px;
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 10px 30px -14px rgba(0, 0, 0, 0.55);
+}
+.site-shell.is-light .site-header { border-color: rgba(11, 42, 107, 0.12); }
+
+/* Layout: copy centred in the space, proof row pinned to the bottom */
+.site-shell .hero {
+  min-height: max(620px, calc(100svh - 90px));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  gap: 0;
+  align-items: center;
+  padding: 0 0 clamp(1.5rem, 4vh, 2.75rem);
+}
+.site-shell .hero-copy { max-width: 1100px; padding-block: clamp(2rem, 6vh, 4rem); }
+
+/* Backdrop */
+.hero-backdrop {
+  position: absolute;
+  z-index: -1;
+  top: -90px;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  overflow: hidden;
+  background: #050B1C center / cover no-repeat;
+}
+.hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hero-scrim {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(180deg, rgba(5, 11, 28, 0.35) 0%, rgba(5, 11, 28, 0) 22%, rgba(5, 11, 28, 0) 62%, var(--canvas) 100%),
+    linear-gradient(90deg, rgba(5, 11, 28, 0.72) 0%, rgba(5, 11, 28, 0.38) 48%, rgba(5, 11, 28, 0) 85%);
+}
+.hero-grain {
+  position: absolute; inset: 0; opacity: 0.07; mix-blend-mode: overlay; pointer-events: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Type */
+.site-shell .hero h1 {
+  max-width: none;
+  font-size: clamp(2.6rem, 5vw, 4.6rem);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  margin-top: clamp(1.25rem, 3vh, 2rem);
+}
+.site-shell .hero .hero-lede { max-width: 34rem; margin-top: clamp(1.25rem, 3vh, 2rem); font-size: 1.1rem; line-height: 1.65; color: rgba(242, 245, 250, 0.78); }
+
+/* Actions: one button, one quiet text link */
+.site-shell .hero .hero-actions { margin-top: clamp(1.75rem, 4vh, 2.5rem); gap: 14px 28px; }
+.hero-link {
+  background: transparent; border: 0; padding: 6px 0; cursor: pointer;
+  color: rgba(242, 245, 250, 0.82); font-family: var(--body); font-size: 0.95rem; font-weight: 500;
+  border-bottom: 1px solid rgba(242, 245, 250, 0.3);
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+.hero-link:hover { color: #FFFFFF; border-color: #FFFFFF; }
+
+/* Proof row */
+.hero-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+.hero-foot .hero-numeral { margin: 0; align-items: center; flex-wrap: nowrap; gap: 14px; }
+.hero-foot .numeral-digits,
+.hero-foot .numeral-suffix { font-size: clamp(2rem, 3vw, 2.6rem); filter: none; }
+.hero-foot .numeral-label { padding: 0; max-width: none; color: rgba(242, 245, 250, 0.7); }
+.hero-status {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: var(--mono); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.13em; text-transform: uppercase;
+  color: rgba(242, 245, 250, 0.7);
+}
+.hero-status i { width: 7px; height: 7px; border-radius: 50%; background: #8EA8FF; box-shadow: 0 0 0 4px rgba(142, 168, 255, 0.18); }
+
+/* The ticker sits straight under the hero, so give it a little air */
+.site-shell .ticker-wrap { margin-top: clamp(2rem, 5vw, 3.5rem); }
+
+@media (max-width: 760px) {
+  .site-shell .hero { min-height: max(560px, calc(100svh - 90px)); }
+  .site-shell .hero h1 { font-size: clamp(2.2rem, 10vw, 3rem); max-width: 12ch; }
+  .hero-scrim { background: linear-gradient(180deg, rgba(5, 11, 28, 0.55) 0%, rgba(5, 11, 28, 0.35) 55%, var(--canvas) 100%); }
+  .hero-foot { flex-direction: column; align-items: flex-start; gap: 0.9rem; }
+}
+
+/* ==========================================================================
+   Round 2: bigger text, no section eyebrows, cursor-driven hero, looser layout
+   --------------------------------------------------------------------------
+   Everything below deliberately comes last so it wins over the older layers.
+   ========================================================================== */
+
+/* ---- 1. Body text: a step up from the original, headings untouched ---- */
+.site-shell .hero .hero-lede { font-size: clamp(1.05rem, 1.3vw, 1.2rem); line-height: 1.6; color: rgba(242, 245, 250, 0.9); max-width: 30em; margin: 0; }
+.site-shell .section-intro p { font-size: clamp(1.05rem, 1.25vw, 1.2rem); line-height: 1.6; max-width: 26em; }
+.site-shell .service-block p { font-size: clamp(1rem, 1.15vw, 1.1rem); line-height: 1.6; max-width: 28em; min-height: 0; }
+.site-shell .chapter p { font-size: clamp(1.05rem, 1.4vw, 1.25rem); }
+.site-shell .principle-card p { font-size: 1rem; line-height: 1.55; }
+.site-shell .how-steps span { font-size: clamp(1.1rem, 1.5vw, 1.35rem); }
+.site-shell .contact-copy p { font-size: 1.1rem; max-width: 26em; }
+.site-shell .contact-form p { font-size: 1rem; opacity: 0.85; }
+.site-shell .contact-email { font-size: 1rem; }
+.site-shell .collage-head p { font-size: 1.05rem; max-width: 24em; }
+.site-shell .collage-card blockquote { font-size: 1rem; line-height: 1.5; }
+.site-shell :is(.product-intro p, .waitlist p, .products-aside) { font-size: 1.05rem; line-height: 1.55; }
+.site-shell .products-aside span { font-size: .92rem; }
+.site-shell :is(.legal p, .legal li) { font-size: 1.02rem; line-height: 1.7; }
+.site-shell .about-statement, .site-shell .about-mission { font-size: clamp(1.8rem, 3.8vw, 3.2rem); }
+.site-shell :is(.main-nav button, .theme-toggle) { font-size: .95rem; }
+.site-shell .header-cta { font-size: .95rem; }
+.site-shell .primary-button { font-size: 1rem; }
+.site-shell .footer-main p { font-size: 1rem; }
+.site-shell .footer-bottom, .site-shell .footer-legal { font-size: .78rem; }
+.site-shell .hero-foot .numeral-label { font-size: 1rem; }
+.site-shell .hero-status { font-size: .75rem; }
+.site-shell .review-disclosure { font-size: .9rem; }
+
+/* ---- 2. Hero: pieces spread across the frame instead of one text block - */
+.site-shell .hero {
+  min-height: max(700px, calc(100svh - 70px));
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: auto 1fr auto;
+  column-gap: clamp(1rem, 2vw, 2rem);
+  align-items: start;
+  padding: clamp(2.5rem, 9vh, 6rem) 0 clamp(1.5rem, 4vh, 2.75rem);
+}
+.site-shell .hero-main { grid-column: 1 / span 10; grid-row: 1; }
+.site-shell .hero-main h1 {
+  margin: 0;
+  max-width: none;
+  font-size: clamp(3.2rem, 8.6vw, 8.4rem);
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  color: #FFFFFF;
+}
+.site-shell .hero-side {
+  grid-column: 7 / -1; grid-row: 2;
+  align-self: end;
+  display: flex; flex-direction: column; align-items: flex-start;
+  gap: clamp(1.5rem, 3vh, 2.25rem);
+  padding-bottom: clamp(2.5rem, 7vh, 5rem);
+}
+.site-shell .hero-foot { grid-column: 1 / -1; grid-row: 3; align-self: end; }
+.hero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s ease; }
+.hero-canvas.is-ready { opacity: 1; }
+/* The shader supplies its own light, so the old side-scrim can be gentler */
+.hero-scrim {
+  background:
+    linear-gradient(180deg, rgba(5, 11, 28, 0.25) 0%, rgba(5, 11, 28, 0) 25%, rgba(5, 11, 28, 0) 70%, var(--canvas) 100%),
+    linear-gradient(90deg, rgba(5, 11, 28, 0.35) 0%, rgba(5, 11, 28, 0) 70%);
+  pointer-events: none;
+}
+
+/* ---- 3. Other sections: compact, text kept in single blocks ---------- */
+.site-shell .section-intro { margin-top: 0; }
+.site-shell main > section.about-section { padding-top: clamp(3rem, 6vw, 5rem); }
+.site-shell .about-statement { margin-bottom: clamp(2.5rem, 5vw, 4rem); }
+
+@media (max-width: 899px) {
+  .site-shell .hero { grid-template-rows: auto auto auto; min-height: max(640px, calc(100svh - 70px)); }
+  .site-shell .hero-main { grid-column: 1 / -1; }
+  .site-shell .hero-side { grid-column: 1 / -1; grid-row: 2; padding: clamp(2rem, 6vh, 3rem) 0; }
+}
+
+/* ---- Home page background: the light-column artwork, one version per theme ----
+   The artwork's edges are a flat colour (--canvas), so it is shown at full screen
+   height without cropping or stretching and blends into the rest of the page. */
+.site-shell.has-art.is-light::before,
+.site-shell.has-art.is-dark::before {
+  content: ""; display: block; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  /* --art-dim is raised on scroll (Home.tsx) so text further down stays readable */
+  background:
+    linear-gradient(rgba(var(--art-rgb), var(--art-dim, 0)), rgba(var(--art-rgb), var(--art-dim, 0))),
+    var(--art) 78% top / auto 100lvh no-repeat;
+}
+.site-shell.has-art.is-light { --art: url("/backgrounds/bg-light.webp"); --art-rgb: 11, 42, 107; }
+.site-shell.has-art.is-dark  { --art: url("/backgrounds/bg-dark.webp"); --art-rgb: 0, 0, 0; }
+.site-shell.has-art .hero-lede { text-shadow: 0 1px 10px rgba(0, 0, 0, .7); }
+@media (max-width: 899px) {
+  /* the artwork sits behind the text on narrow screens, so it is always dimmed a little */
+  .site-shell.has-art.is-light::before,
+  .site-shell.has-art.is-dark::before {
+    background:
+      linear-gradient(rgba(var(--art-rgb), max(.4, var(--art-dim, 0))), rgba(var(--art-rgb), max(.4, var(--art-dim, 0)))),
+      var(--art) center top / auto 100lvh no-repeat;
+  }
+}

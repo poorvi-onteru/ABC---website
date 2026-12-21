@@ -1,0 +1,110 @@
+/* Intro loader: deep navy screen with the stamp, real progress, then a smooth curtain lift. */
+html.ld-lock, html.ld-lock body { overflow: hidden !important; }
+/* the site mounts underneath while the loader plays; hold its own CSS animations until the lift */
+html.ld-hold body *:not(.ld-root):not(.ld-root *) { animation-play-state: paused !important; }
+
+.ld-root {
+  --ld-bg: #040a1f;
+  --ld-bg-2: #0a1840;
+  --ld-ink: #a9bff5;
+  --ld-line: rgba(150, 175, 240, .28);
+  --ld-lift: 1.25s;
+  --ld-ease: cubic-bezier(.76, 0, .18, 1);
+  position: fixed; inset: 0; z-index: 10000; overflow: hidden; pointer-events: auto; cursor: default;
+}
+.ld-root.is-out { pointer-events: none; }
+
+/* the curtain is the only thing that moves during the reveal: one layer, transform only */
+.ld-curtain {
+  position: absolute; inset: 0; will-change: transform; transform: translate3d(0, 0, 0);
+  background:
+    radial-gradient(120% 90% at 50% 0%, var(--ld-bg-2) 0%, transparent 62%),
+    var(--ld-bg);
+}
+/* soft curved lower edge, so the curtain lifts like fabric, not a hard slab */
+.ld-lip {
+  position: absolute; left: -12%; right: -12%; top: calc(100% - 1px); height: 14vh;
+  background: var(--ld-bg); border-radius: 0 0 50% 50% / 0 0 100% 100%;
+}
+
+.ld-glow {
+  position: absolute; left: 50%; top: 46%; width: min(90vw, 900px); aspect-ratio: 1; margin: calc(min(90vw, 900px) / -2) 0 0 calc(min(90vw, 900px) / -2);
+  background: radial-gradient(closest-side, rgba(90, 125, 235, .22), rgba(60, 90, 200, .08) 55%, transparent 100%);
+  opacity: 0;
+}
+
+.ld-content {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: clamp(22px, 5vmin, 44px); padding-bottom: 4vh;
+}
+.ld-mark { --s: clamp(190px, 32vmin, 340px); position: relative; width: var(--s); height: var(--s); }
+.ld-ringsvg { position: absolute; inset: -9%; width: 118%; height: 118%; transform: rotate(-90deg); overflow: visible; }
+.ld-ring-base, .ld-ring-draw { fill: none; stroke-width: .5; vector-effect: non-scaling-stroke; }
+.ld-ring-base { stroke: rgba(150, 175, 240, .12); stroke-width: 1px; }
+.ld-ring-draw { stroke: var(--ld-ink); stroke-width: 1px; stroke-dasharray: 1; stroke-dashoffset: 1; }
+
+.ld-stamp {
+  position: absolute; inset: 0; opacity: 0; transform: scale(1.06);
+  -webkit-mask: var(--stamp) center / contain no-repeat; mask: var(--stamp) center / contain no-repeat;
+  background: var(--ld-ink); overflow: hidden;
+}
+/* a slow band of light sweeping across the ink, like light moving over polished metal */
+.ld-sheen {
+  position: absolute; top: 0; bottom: 0; left: -60%; width: 60%;
+  background: linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, .95) 50%, transparent 100%);
+  transform: translate3d(0, 0, 0); opacity: .9;
+}
+
+.ld-word {
+  display: flex; font: 500 clamp(.9rem, 2vmin, 1.1rem)/1 var(--body, "Geist", Arial, sans-serif);
+  letter-spacing: .16em; color: rgba(200, 214, 250, .85); margin-right: -.16em; white-space: pre;
+}
+.ld-word span { opacity: 0; transform: translate3d(0, 8px, 0); }
+
+.ld-foot {
+  position: absolute; left: clamp(20px, 4vw, 56px); right: clamp(20px, 4vw, 56px); bottom: calc(env(safe-area-inset-bottom, 0px) + clamp(22px, 4.5vh, 44px));
+  display: flex; align-items: center; gap: clamp(14px, 2.4vw, 28px); opacity: 0;
+  font: 500 clamp(.78rem, 1.6vmin, .92rem)/1 var(--body, "Geist", Arial, sans-serif); letter-spacing: .08em; color: rgba(200, 214, 250, .7);
+}
+.ld-num { min-width: 3.2ch; font-variant-numeric: tabular-nums; }
+.ld-line { position: relative; flex: 1; height: 1px; background: rgba(150, 175, 240, .16); overflow: hidden; }
+.ld-fill { position: absolute; inset: 0; background: var(--ld-ink); transform: scaleX(0); transform-origin: 0 50%; will-change: transform; }
+
+.ld-skip {
+  position: absolute; z-index: 4; right: clamp(20px, 4vw, 56px); top: calc(env(safe-area-inset-top, 0px) + clamp(18px, 3.5vh, 36px));
+  padding: .55rem 1.05rem; border-radius: 999px; background: transparent; color: rgba(190, 205, 245, .6);
+  border: 1px solid rgba(150, 175, 240, .22); font: 600 .74rem/1 var(--body, "Geist", Arial, sans-serif); letter-spacing: .06em;
+  cursor: pointer; opacity: 0; touch-action: manipulation;
+}
+.ld-skip:hover, .ld-skip:focus-visible { color: #fff; border-color: rgba(190, 205, 245, .6); }
+
+/* ---------------------------- the show ---------------------------- */
+.is-go .ld-glow { animation: ld-glow 2.2s ease .05s forwards; }
+.is-go .ld-stamp { animation: ld-stamp 1.5s cubic-bezier(.16, 1, .3, 1) .15s forwards; }
+.is-go .ld-sheen { animation: ld-sheen 2.4s cubic-bezier(.45, 0, .2, 1) .9s 1 forwards; }
+.is-go .ld-ring-draw { animation: ld-draw 2s cubic-bezier(.6, 0, .2, 1) .35s forwards; }
+.is-go .ld-word span { animation: ld-rise .9s cubic-bezier(.16, 1, .3, 1) forwards; animation-delay: calc(.7s + var(--i) * 45ms); }
+.is-go .ld-foot { animation: ld-fade .8s ease .6s forwards; }
+.is-go .ld-skip { animation: ld-fade .8s ease 1s forwards; }
+
+/* leaving: the content softens away, then the curtain lifts */
+.is-out .ld-content, .is-out .ld-foot, .is-out .ld-skip, .is-out .ld-glow { animation: ld-out .38s ease forwards !important; }
+.is-out .ld-curtain { transform: translate3d(0, -118%, 0); transition: transform var(--ld-lift) var(--ld-ease) .32s; }
+
+@keyframes ld-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes ld-fade { to { opacity: 1; } }
+@keyframes ld-glow { to { opacity: 1; } }
+@keyframes ld-stamp { 0% { opacity: 0; transform: scale(1.06); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes ld-sheen { to { transform: translate3d(330%, 0, 0); } }
+@keyframes ld-draw { to { stroke-dashoffset: 0; } }
+@keyframes ld-rise { to { opacity: 1; transform: translate3d(0, 0, 0); } }
+
+@media (max-width: 520px) {
+  .ld-word { letter-spacing: .1em; margin-right: -.1em; font-size: .78rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ld-root *, .ld-root *::before, .ld-root *::after { animation: none !important; }
+  .ld-glow, .ld-stamp, .ld-word span, .ld-foot, .ld-skip { opacity: 1; transform: none; }
+  .ld-ring-draw { stroke-dashoffset: 0; }
+  .is-out .ld-curtain { transform: none; opacity: 0; transition: opacity .45s ease; }
+}

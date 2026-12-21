@@ -1,0 +1,46 @@
+/* Home headline: typed, puffy liquid chrome. See HeroHeading.tsx */
+.site-shell .hero-main h1.hh {
+  margin: 0; max-width: none;
+  font-size: clamp(2.4rem, min(8.6vw, 16svh), 10rem); line-height: 0; letter-spacing: 0;
+  text-align: left;
+  filter: drop-shadow(0 .06em .08em rgba(0, 0, 0, .5));
+}
+.site-shell .hero-main:has(h1.hh) { grid-column: 1 / -1; }
+.hh > span { display: block; }
+.hh-line { display: flex; flex-wrap: wrap; column-gap: .24em; row-gap: 0; }
+.hh-w { display: inline-flex; white-space: nowrap; }
+.hh-slot { display: inline-flex; align-items: flex-end; }
+.hh-caret { align-self: flex-end; }
+/* the image box is 1.04em tall; negative margins close up the space above and below the capitals */
+.hh-c { display: block; flex: none; height: 1.04em; max-width: none; margin-block: -.08em !important; user-select: none; animation: hh-pop .35s cubic-bezier(.3, 1.6, .5, 1) both; }
+.hh-c.is-off { visibility: hidden; animation: none; }
+@keyframes hh-pop { from { transform: scale(.6); } to { transform: none; } }
+
+/* typing caret: a slim polished-chrome bar (same metal as the nav and the tag), zero width so it never moves the text */
+.hh-caret { display: inline-block; position: relative; width: 0; height: 0; }
+.hh-caret::before {
+  content: ""; position: absolute; left: .03em; bottom: -.04em; width: .055em; height: .64em; border-radius: .03em;
+  background: linear-gradient(90deg, #5d636d 0%, #e9edf2 28%, #ffffff 46%, #aab1bc 72%, #3c424b 100%);
+  box-shadow: 0 0 0 .01em rgba(10, 14, 22, .55), .02em .03em .05em rgba(0, 0, 0, .5);
+  animation: hh-blink 1s steps(1) infinite;
+}
+.hh:not(.is-typed) .hh-caret::before { animation: none; }
+.hh.is-idle .hh-caret::before { animation: none; opacity: 0; transition: opacity .6s ease; }
+@keyframes hh-blink { 0%, 50% { opacity: 1; } 50.01%, 100% { opacity: 0; } }
+
+@media (max-width: 760px) {
+  .site-shell .hero-main h1.hh { font-size: 11.6vw; max-width: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hh-c { animation: none; }
+  .hh-caret { display: none; }
+}
+
+/* Movable letters: once the headline has typed itself, any letter can be grabbed and flung.
+   The slot moves (not the image), so the pop-in animation on the image is untouched. */
+.hh-slot { position: relative; }
+.hh.is-typed .hh-slot { cursor: grab; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+@media (pointer: fine) { .hh.is-typed .hh-slot { touch-action: none; } }
+.hh-slot.is-held { cursor: grabbing; z-index: 30; }
+.hh-slot.is-held .hh-c { filter: drop-shadow(0 .12em .14em rgba(0, 0, 0, .55)); }
+.hh-slot.is-moving { z-index: 20; will-change: transform; }

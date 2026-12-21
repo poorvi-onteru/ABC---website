@@ -14,3 +14,12 @@ export const BATCH_PRICE_USD = 89;
 export const BATCH_PRICE_LABEL = `$${BATCH_PRICE_USD}`;
 export const BATCH_SIZE = 100;
 export const DELIVERY_WINDOW = "24 to 48 hours";
+
+// Hero numeral (the big metallic counter in the hero).
+// !! PLACEHOLDER !! Replace `value` with your real, verifiable figure before launch.
+// Set `value` to 0 to hide the counter entirely.
+export const HERO_STAT = {
+  value: 100,
+  suffix: "+",
+  label: "meetings booked for clients",
+};

@@ -1,55 +1,51 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
 
+/** The dot that follows the mouse. Moved with a ref and one rAF per frame, so mouse movement never re-renders React. */
 export function CustomCursor() {
-  const [position, setPosition] = useState({ x: -100, y: -100 });
-  const [isHovered, setIsHovered] = useState(false);
-  const [isVisible, setIsVisible] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     // Only run on desktop devices with a mouse pointer
     if (window.matchMedia("(pointer: coarse)").matches) return;
+    const el = ref.current;
+    if (!el) return;
 
-    const onMouseMove = (e: MouseEvent) => {
-      setPosition({ x: e.clientX, y: e.clientY });
-      if (!isVisible) setIsVisible(true);
+    let x = -100, y = -100, raf = 0, shown = false, hovered = false;
+    const paint = () => {
+      raf = 0;
+      el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
     };
-
-    const onMouseOver = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      if (
-        target.tagName === "BUTTON" ||
-        target.tagName === "A" ||
-        target.closest("button") ||
-        target.closest("a") ||
-        target.dataset.cursor === "hover"
-      ) {
-        setIsHovered(true);
-      } else {
-        setIsHovered(false);
+    const show = (on: boolean) => {
+      if (on === shown) return;
+      shown = on;
+      el.style.display = on ? "" : "none";
+    };
+    const onMove = (e: MouseEvent) => {
+      x = e.clientX; y = e.clientY;
+      if (!shown) paint(); // position it before it is shown, so it never flashes at the top-left corner
+      show(true);
+      if (!raf) raf = requestAnimationFrame(paint);
+    };
+    const onOver = (e: MouseEvent) => {
+      const t = e.target as HTMLElement;
+      const next = !!(t.closest?.("button, a") || t.dataset?.cursor === "hover");
+      if (next !== hovered) {
+        hovered = next;
+        el.classList.toggle("cursor-hover", next);
       }
     };
+    const onLeave = () => show(false);
 
-    const onMouseLeave = () => setIsVisible(false);
-
-    window.addEventListener("mousemove", onMouseMove);
-    window.addEventListener("mouseover", onMouseOver);
-    document.addEventListener("mouseleave", onMouseLeave);
-
+    window.addEventListener("mousemove", onMove, { passive: true });
+    window.addEventListener("mouseover", onOver, { passive: true });
+    document.addEventListener("mouseleave", onLeave);
     return () => {
-      window.removeEventListener("mousemove", onMouseMove);
-      window.removeEventListener("mouseover", onMouseOver);
-      document.removeEventListener("mouseleave", onMouseLeave);
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseover", onOver);
+      document.removeEventListener("mouseleave", onLeave);
+      cancelAnimationFrame(raf);
     };
-  }, [isVisible]);
+  }, []);
 
-  if (!isVisible) return null;
-
-  return (
-    <div
-      className={`custom-cursor ${isHovered ? "cursor-hover" : ""}`}
-      style={{
-        transform: `translate3d(${position.x}px, ${position.y}px, 0) translate(-50%, -50%)`,
-      }}
-    />
-  );
+  return <div ref={ref} className="custom-cursor" style={{ display: "none", transform: "translate3d(-100px, -100px, 0)" }} aria-hidden="true" />;
 }

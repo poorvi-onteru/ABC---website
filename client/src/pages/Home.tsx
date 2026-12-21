@@ -2,10 +2,18 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { useLocation } from "wouter";
 import { CustomCursor } from "@/components/CustomCursor";
 import { useScrollEffects } from "@/hooks/useScrollEffects";
+import { HangingBadge } from "@/components/HangingBadge";
+import { HeroHeading } from "@/components/HeroHeading";
+import { HeroNumeral } from "@/components/CountUp";
+import { FooterWordmark } from "@/components/FooterWordmark";
+import { ProofCollage, type CollageCard } from "@/components/ProofCollage";
+import { HERO_STAT } from "@/lib/siteConfig";
+import { NewspaperFront } from "@/components/play/NewspaperFront";
 import { useHeadlineHover } from "@/hooks/useHeadlineHover";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useStackedPages } from "@/hooks/useStackedPages";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -77,7 +85,18 @@ function usePageMeta(path: string) {
 }
 
 function scrollToSection(id: string) {
-  requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  requestAnimationFrame(() => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    // Stacked pages stick, so a page reports where it is stuck, not where it lives in the
+    // document. Measure it un-stuck for a moment to get its real position.
+    const prev = el.style.position;
+    el.style.position = "relative";
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    el.style.position = prev;
+    const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+    window.scrollTo({ top: Math.max(0, top - margin), behavior: "smooth" });
+  });
 }
 
 function BrandMark() {
@@ -103,6 +122,15 @@ const LOGOS = [
   { name: "Mellow Designs", src: "/logos/mellow.png" },
   { name: "Joules Health", src: "/logos/joules.png" },
 ];
+
+// Cards for the proof collage: three real reviews interleaved with client logos
+function buildCollageCards(): CollageCard[] {
+  const l = (name: string): CollageCard => {
+    const logo = LOGOS.find((x) => x.name === name)!;
+    return { kind: "logo", company: logo.name, logo: logo.src, dark: logo.dark };
+  };
+  return LOGOS.map((x) => l(x.name));
+}
 
 function Ticker() {
   // Repeated 4x so the loop stays seamless even on very wide screens
@@ -175,8 +203,8 @@ function Ticker() {
 }
 
 function NavLogo() {
-  const { theme } = useTheme();
-  const mode = theme === "dark" ? "dark" : "light";
+  // The nav is silver chrome in both themes, so it always uses the light-background logo video
+  const mode = "light";
   const reduced = typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   return (
     <video
@@ -228,7 +256,7 @@ function SiteHeader() {
 
   return (
     <header className="site-header">
-      <div className="nav-shell">
+      <div className="nav-shell chrome-nav">
         <button className="wordmark flex items-center gap-2 bg-transparent cursor-pointer" onClick={() => go("/")} aria-label="Go to home">
           <NavLogo />
           <span>Always Been Closing</span>
@@ -248,7 +276,7 @@ function SiteHeader() {
             <RollLabel>{theme === "light" ? "Dark" : "Light"}</RollLabel>
           </button>
 
-          <a className="header-cta bg-navy text-white px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1 shadow hover:opacity-90 transition-all" href={CALENDLY_LINK} target="_blank" rel="noopener noreferrer">
+          <a className="header-cta chrome-cta bg-navy text-white px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1 shadow hover:opacity-90 transition-all" href={CALENDLY_LINK} target="_blank" rel="noopener noreferrer">
             <RollLabel>Book a call</RollLabel> <span>↗</span>
           </a>
 
@@ -259,19 +287,6 @@ function SiteHeader() {
         </div>
       </div>
     </header>
-  );
-}
-
-function SectionLabel({ children }: { children: React.ReactNode }) {
-  return <div className="section-label"><span>{children}</span></div>;
-}
-
-function ArrowLink({ children, onClick }: { children: string; onClick?: () => void }) {
-  return (
-    <button className="arrow-link" onClick={onClick}>
-      <RollLabel>{children}</RollLabel>
-      <span>↗</span>
-    </button>
   );
 }
 
@@ -723,9 +738,7 @@ function AboutSection() {
   useAboutMotion(root);
 
   return (
-    <section className="about-section" id="about" ref={root}>
-      <SectionLabel>About</SectionLabel>
-
+    <section className="about-section stack-panel" id="about" ref={root}>
       <p className="about-statement" data-reveal>
         We didn't learn sales from a book. Always Been Closing was built by Vedanth Shetty out of actual sales
         floors, from nightclubs in Manipal to design agency pipelines and frozen-food distributors.
@@ -1093,10 +1106,32 @@ function CookieBanner({ onManage }: { onManage: () => void }) {
 
 function Home() {
   const [location, setLocation] = useLocation();
-  const { theme, toggleTheme } = useTheme();
+  const { theme } = useTheme();
   const path = location || "/";
   usePageMeta(path);
   const legal = LEGAL_PAGES[path];
+  useStackedPages(!legal);
+
+  // Dim the home background artwork as the visitor scrolls past the first screen.
+  // Runs at most once per frame, and writes only when the value actually changes
+  // (setting a custom property on .site-shell restyles the whole page, so it must be rare).
+  useEffect(() => {
+    const shell = document.querySelector<HTMLElement>(".site-shell");
+    let last = -1;
+    let raf = 0;
+    const apply = () => {
+      raf = 0;
+      const t = Math.min(1, window.scrollY / (window.innerHeight * 0.7));
+      const v = Math.round(t * 0.7 * 50) / 50; // 0.02 steps
+      if (v === last) return;
+      last = v;
+      shell?.style.setProperty("--art-dim", v.toFixed(2));
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(apply); };
+    apply();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(raf); };
+  }, [path]);
 
   // Triggers animations continuously when scrolling up and down
   useScrollEffects();
@@ -1153,30 +1188,28 @@ function Home() {
   }, [path, isProductsPage]);
 
   const year = useMemo(() => new Date().getFullYear(), []);
+  const collageCards = useMemo(buildCollageCards, []);
+  const footerRef = useRef<HTMLElement>(null);
 
   return (
-    <div className={`site-shell ${theme === "dark" ? "is-dark" : "is-light"} ${isProductsPage ? "is-products-page" : ""}`}>
+    <div className={`site-shell ${theme === "dark" ? "is-dark" : "is-light"} ${isProductsPage ? "is-products-page" : ""} ${legal ? "" : "has-art"}`}>
       <CustomCursor />
       <SiteHeader />
+      <HangingBadge variant="peek" />
 
-      <main>
+      <main className={legal ? undefined : "is-stacked"}>
         {legal ? <LegalDocument doc={legal} /> : (<>
-        {/* HERO SECTION */}
-        <section className="hero" id="top" style={{ paddingTop: "2rem" }}>
-          <div className="hero-copy" data-aos="reveal-up">
-            <SectionLabel>Outsourced Sales & Fractional Sales Leadership</SectionLabel>
-            <h1><span className="hero-line">We Don't Advise On Sales.</span><br /><em className="hero-line hero-line-accent">We Close It.</em></h1>
-            <p className="hero-lede">Always Been Closing runs the sales motion for founder-led B2B companies by closing deals, running pipelines, and leading sales teams, so you don't have to hire, manage, or guess.</p>
-            <div className="hero-actions">
-              <a className="primary-button" href={CALENDLY_LINK} target="_blank" rel="noopener noreferrer"><RollLabel>Book a Call</RollLabel> <span>↗</span></a>
-              <span className="hero-note">Built from real sales floors.<br />Not theory or generic frameworks.</span>
-            </div>
+        {/* HERO SECTION: one message, one action, one proof point */}
+        <section className="hero stack-panel" id="top">
+          <div className="hero-main" data-aos="reveal-up">
+            <HeroHeading />
           </div>
-          <div className="hero-aside" data-aos="zoom-in" data-aos-delay="200">
-            <div className="hero-aside-top"><span>Current signal</span><span className="live-label"><i /> accepting calls</span></div>
-            <div className="signal-quote">“Stop Losing Deals to Slow Follow-Up.”</div>
-            <div className="signal-meta"><span>Padmavati Marketing<br />Mellow Designs<br />Monday Morning Media</span></div>
-            <div className="pipeline-rail" aria-hidden="true"><span className="pipeline-node active" /><span className="pipeline-node active" /><span className="pipeline-node" /><span className="pipeline-node" /></div>
+          <div className="hero-side" data-aos="reveal-up" data-aos-delay="200">
+            <p className="hero-lede">Always Been Closing runs the sales motion for founder-led B2B companies by closing deals, running pipelines, and leading sales teams, so you don't have to hire, manage, or guess.</p>
+          </div>
+          <div className="hero-foot">
+            <HeroNumeral value={HERO_STAT.value} suffix={HERO_STAT.suffix} label={HERO_STAT.label} />
+            <span className="hero-status"><i /> Accepting calls</span>
           </div>
         </section>
 
@@ -1185,9 +1218,8 @@ function Home() {
         </div>
 
         {/* SERVICES SECTION */}
-        <section className="services-section" id="services">
+        <section className="services-section stack-panel" id="services">
           <div data-aos="reveal-up">
-            <SectionLabel>Services</SectionLabel>
             <div className="section-intro"><h2>We run two kinds of <em>engagements.</em></h2><p>Both are built from sales floors we've actually run, not frameworks we read about.</p></div>
           </div>
           <div className="service-pair">
@@ -1196,7 +1228,6 @@ function Home() {
               <div>
                 <h3>Outsourced Closing</h3>
                 <p>Your leads, our close. We run and own the sales process end to end, from first response to signed deal, and report straight to you.</p>
-                <ArrowLink onClick={() => window.open(CALENDLY_LINK, "_blank", "noopener,noreferrer")}>See How It Works</ArrowLink>
               </div>
             </article>
             <article className="service-block" data-aos="reveal-up" data-aos-delay="300">
@@ -1204,7 +1235,6 @@ function Home() {
               <div>
                 <h3>Fractional Sales Leadership</h3>
                 <p>Senior sales leadership without the full-time hire. Pipeline reviews, forecasting, and coaching for teams that already have reps but no one steering them.</p>
-                <ArrowLink onClick={() => window.open(CALENDLY_LINK, "_blank", "noopener,noreferrer")}>See How It Works</ArrowLink>
               </div>
             </article>
           </div>
@@ -1222,39 +1252,28 @@ function Home() {
         <AboutSection />
 
         {/* PRODUCTS SECTION */}
-        <section className="products-section" id="products">
-          <div className="products-header" data-aos="reveal-up"><SectionLabel>Products</SectionLabel><div className="products-aside">ABC Scout Engine: AI-Powered Lead Generation.<br /><span>No retainer, no contract, pay per batch ($89).</span></div></div>
+        <section className="products-section stack-panel" id="products">
+          <div className="products-header" data-aos="reveal-up"><div className="products-aside">ABC Scout Engine: AI-Powered Lead Generation.<br /><span>No retainer, no contract, pay per batch ($89).</span></div></div>
           <ProductWorkbench />
           <WaitlistForm />
         </section>
 
-        {/* PROOF SECTION */}
-        <section className="proof-section" id="proof">
-          <div data-aos="reveal-up">
-            <SectionLabel>Proof, Without Theatre</SectionLabel>
-          </div>
-          <h2 className="proof-title" data-reveal>What our clients <em>say.</em></h2>
-          <div className="review-grid" data-zoom>
-            {REVIEWS.map((review) => (
-              <article className="review-card" key={review.company}>
-                <span className="review-company">{review.company}</span>
-                <h3 className="review-headline">{review.headline}</h3>
-                <p className="review-quote">“{review.quote}”</p>
-                <span className="review-author">{review.author}</span>
-              </article>
-            ))}
-          </div>
-          <p className="review-disclosure">Results shown are specific to the clients named and aren't guaranteed for every engagement. Each client has consented to their testimonial being published.</p>
+        {/* PROOF SECTION (client proof collage; replaces the old review grid) */}
+        <div className="stack-panel proof-stack">
+        <ProofCollage cards={collageCards} />
+        <p className="review-disclosure collage-disclosure">Results shown are specific to the clients named and aren't guaranteed for every engagement. Each client has consented to their testimonial being published.</p>
+
+        <section className="extras-section" aria-label="Front page">
+          <NewspaperFront items={REVIEWS} />
         </section>
+        </div>
 
         {/* CONTACT SECTION */}
-        <section className="contact-section" id="contact">
+        <section className="contact-section stack-panel" id="contact">
           <div className="contact-copy" data-aos="reveal-up">
-            <SectionLabel>Contact</SectionLabel>
             <h2>Let's Talk <em>Pipeline.</em></h2>
             <p>Tell us what's not closing, and we'll tell you straight whether we're the right fit, with no deck, no pitch, just a real conversation.</p>
             <div className="contact-details">
-              <a href={CALENDLY_LINK} target="_blank" rel="noopener noreferrer">Book a 20-Minute Call ↗</a>
               <span className="contact-email">Or email us at <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></span>
               <span className="contact-email">Registered office: {LEGAL.address}{LEGAL.phone ? `. Phone: ${LEGAL.phone}` : ""}</span>
             </div>
@@ -1267,9 +1286,11 @@ function Home() {
             </a>
           </div>
         </section>
+
         </>)}
       </main>
-      <footer className="site-footer" data-aos="reveal-up">
+      <footer className="site-footer" ref={footerRef}>
+        <HangingBadge />
         <div className="footer-main">
           <button className="wordmark" onClick={() => { setLocation("/"); window.scrollTo({ top: 0, behavior: "smooth" }); }}><BrandMark /><span>Always Been Closing</span></button>
           <p>
@@ -1279,13 +1300,10 @@ function Home() {
           </p>
           <button className="footer-up" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}><RollLabel>Back to top</RollLabel> <span>↗</span></button>
         </div>
+        <FooterWordmark trackRef={footerRef} />
         <div className="footer-bottom">
           <span>© {year} Always Been Closing. All rights reserved.</span>
           <span>Operated by NueFind Ventures Private Limited (CIN: U47912KA2026PTC216402).</span>
-          <span className="footer-theme">
-            <button onClick={toggleTheme}><RollLabel>{theme === "light" ? "Dark mode" : "Light mode"}</RollLabel></button> ·{" "}
-            <button onClick={() => { setLocation("/products"); window.scrollTo({ top: 0, behavior: "smooth" }); }}><RollLabel>Products</RollLabel></button>
-          </span>
         </div>
         <div className="footer-legal">
           <p>
